@@ -5,6 +5,39 @@ Versions correspond to `v*` git tags, each built and published by
 [CONTRIBUTING.md#releasing](CONTRIBUTING.md#releasing) for the release
 process.
 
+## v1.3.0
+
+Inspirée de Handy (dictée locale sur Mac) : choisir son modèle, et une bulle
+dont le texte défile en hauteur.
+
+- **Bulle : le texte défile vers le haut.** Avec l'aperçu en direct, la bulle
+  ne s'élargit plus : elle passe à une carte de largeur fixe qui grandit ligne
+  par ligne jusqu'à trois lignes, puis fait défiler le texte vers le haut avec
+  un fondu sur la ligne qui sort. L'aperçu, qui ne transcrit que les 7
+  dernières secondes, est raccordé au texte déjà affiché (`merge_preview`) :
+  la bulle accumule la dictée au lieu d'afficher une fenêtre glissante. À la
+  fin, le texte collé remplace l'aperçu sous « Collé ». Ancrée en bas d'écran,
+  la carte grandit vers le haut.
+- **Onglet Modèles : 56 modèles.** Whisper Tiny → Large v3 Turbo, Distil-Whisper,
+  en OpenVINO (iGPU, FP16/INT8/INT4) et faster-whisper (CPU). Jauges
+  vitesse/précision, filtres, téléchargement à la demande avec progression,
+  annulation et reprise, suppression, import depuis un dossier.
+- **Accueil au premier lancement** pour choisir son modèle ; le modèle inclus
+  reste disponible immédiatement, un téléchargement ne bloque pas la dictée.
+- **Intégrité** : chaque modèle est épinglé sur une révision et vérifié par
+  SHA-256 (`models_catalog.json`, régénéré par `scripts/build_model_catalog.py`).
+- **Stratégie d'organisation** (`HKLM\SOFTWARE\Policies\Plume` ou
+  `%ProgramData%\Plume\policy.json`) : couper les téléchargements, imposer un
+  miroir interne, liste blanche de modèles, dossier d'import. Voir
+  docs/SECURITY.md § 2.1.
+- **Corrigé — téléchargement implicite.** Quand l'iGPU était inutilisable, le
+  repli CPU chargeait faster-whisper « small » par son nom, que la bibliothèque
+  téléchargeait depuis Hugging Face : une connexion sortante que personne
+  n'avait demandée. Le repli exécute maintenant le même modèle OpenVINO sur le
+  processeur, et le moteur est forcé en `local_files_only`. Les configurations
+  restées sur ce repli sont ramenées au modèle inclus (`settings_version` 2).
+- Corrigé : la loupe du champ de recherche de l'historique recouvrait le texte.
+
 ## v1.2.0
 
 Retour d'usage sur la 1.1.0 : la bulle restait sombre et « pas nette », et

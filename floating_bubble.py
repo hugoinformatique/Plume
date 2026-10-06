@@ -67,7 +67,19 @@ BUBBLE_H = 48            # pill height
 RADIUS = 24              # fully rounded ends: r == h/2 reads as a droplet
 PAD = 16                 # room around the pill for the drop shadow
 MARGIN = 36              # distance from the top/bottom edge of the work area
-PREVIEW_W_MAX = 560      # the pill may grow this wide to show recognised text
+# Live text: the pill keeps one width and grows *downwards* into a card, line
+# by line, then scrolls -- the newest line slides in at the bottom and the
+# oldest fades out at the top. Growing sideways (pre-1.3) sent the eye chasing
+# the end of an ever-wider strip across the screen.
+CARD_W = 340             # width once there is text to show
+LABEL_W_MAX = 340        # a long status label may widen the bare pill this far
+BODY_PX = 12.5           # body font size
+BODY_LINE_H = 18         # line pitch
+BODY_MAX_LINES = 3       # visible lines; older ones scroll away
+BODY_PAD_X = 18
+BODY_TOP = 2             # gap between the header row and the first line
+BODY_BOTTOM = 12         # room under the last line
+SCROLL_EASE = 0.22
 
 BAR_COUNT = 5
 BAR_W = 3.5
@@ -186,19 +198,28 @@ class GlassRenderer:
         self._shell_cache: dict = {}
         self._font_cache: dict = {}
 
-    def set_width(self, logical_width: int) -> None:
+    def set_size(self, logical_width: int, logical_height: int = BUBBLE_H) -> None:
         """Resize in place, keeping the shell and font caches.
 
-        The live preview changes the label every second or so; rebuilding the
+        The live preview changes the text every second or so; rebuilding the
         renderer each time threw away the cached shell -- two Gaussian blurs --
         and re-rasterised the font for nothing. The cache is keyed by canvas
-        size, so widths that have already been drawn cost nothing to return to.
+        size, so sizes that have already been drawn cost nothing to return to.
         """
-        width = int(round(logical_width * self.scale))
-        if width == self.width:
-            return
-        self.width = width
+        self.width = int(round(logical_width * self.scale))
+        self.height = int(round(logical_height * self.scale))
         self.canvas_w = self.width + 2 * self.pad
+        self.canvas_h = self.height + 2 * self.pad
+        # A card is not a droplet: past one row, fully rounded ends would turn
+        # the shape into a lozenge.
+        self.radius = int(round(min(RADIUS, 18 if logical_height > BUBBLE_H else RADIUS) * self.scale))
+
+    @staticmethod
+    def card_height(lines: int) -> int:
+        """Logical height of the bubble showing `lines` lines of body text."""
+        if lines <= 0:
+            return BUBBLE_H
+        return BUBBLE_H + BODY_TOP + lines * BODY_LINE_H + BODY_BOTTOM - 8
 
     # -- helpers ----------------------------------------------------------
     def font(self, logical_px: float, bold: bool = True):
@@ -218,6 +239,25 @@ class GlassRenderer:
             return (box[2] - box[0]) / self.scale
         except Exception:
             return len(text) * logical_px * 0.55
+
+    def wrap(self, text: str, max_logical: float, logical_px: float = BODY_PX) -> list[str]:
+        """Word-wrap `text` to lines no wider than `max_logical`."""
+        words = " ".join(str(text or "").split()).split(" ")
+        lines: list[str] = []
+        line = ""
+        for word in words:
+            if not word:
+                continue
+            candidate = f"{line} {word}" if line else word
+            if not line or self.text_width(candidate, logical_px) <= max_logical:
+                line = candidate
+            else:
+                lines.append(line)
+                line = word
+        if line:
+            lines.append(line)
+        # A single word wider than the card (a URL, say) would overflow it.
+        return [self._fit_right(l, self.font(logical_px), max_logical * self.scale) for l in lines]
 
     def _rounded(self, draw, box, radius, fill, outline=None, width=1) -> None:
         draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
@@ -334,8 +374,13 @@ class GlassRenderer:
 
     # -- one animation frame ----------------------------------------------
     def frame(self, state: str, label: str, phase: float, level: float,
-              bar_vals: list[float], translate: bool = False) -> "object":
-        """Full RGBA frame at final resolution."""
+              bar_vals: list[float], translate: bool = False,
+              lines: list[str] | None = None, scroll: float = 0.0) -> "object":
+        """Full RGBA frame at final resolution.
+
+        `lines` is the wrapped body text, `scroll` how many lines have slid
+        off the top (fractional while a new line is sliding in).
+        """
         from PIL import Image, ImageDraw
 
         s = SS
@@ -344,7 +389,8 @@ class GlassRenderer:
         # end -- see _layer() for why they cannot be drawn onto the glass.
         overlay, draw = self._layer(img.size)
         pad = self.pad * s
-        cy = pad + (self.height * s) / 2.0
+        # Bead, label and bars live on the header row, whatever the height.
+        cy = pad + (BUBBLE_H * self.scale * s) / 2.0
 
         # Bead: the state indicator, a lit droplet of glass.
         bead_cx = pad + 22 * self.scale * s
@@ -408,7 +454,7 @@ class GlassRenderer:
         # does not (FreeType antialiases it natively).
         draw = ImageDraw.Draw(img)
         pad_f = self.pad
-        cy_f = pad_f + self.height / 2.0
+        cy_f = pad_f + BUBBLE_H * self.scale / 2.0
         bars_left = (base_x / s)
 
         text_x = pad_f + 38 * self.scale
@@ -436,7 +482,64 @@ class GlassRenderer:
             draw.text((text_x, cy_f), self._fit(label, font, bars_edge - text_x),
                       font=font, fill=colour, anchor="lm")
 
+        if lines:
+            self._draw_body(img, lines, scroll)
         return img
+
+    def _draw_body(self, img, lines: list[str], scroll: float) -> None:
+        """The scrolling text area under the header row.
+
+        Lines are laid out on their own layer, offset by `scroll`, clipped to
+        the viewport and faded along the top edge once something has scrolled
+        away -- the cue that there is more above.
+        """
+        from PIL import Image, ImageDraw
+
+        sc = self.scale
+        line_h = BODY_LINE_H * sc
+        view_w = max(1, int(self.width - 2 * BODY_PAD_X * sc))
+        view_h = max(1, int(self.height - (BUBBLE_H + BODY_TOP - 8 + BODY_BOTTOM) * sc))
+        x0 = int(self.pad + BODY_PAD_X * sc)
+        y0 = int(self.pad + (BUBBLE_H + BODY_TOP - 8) * sc)
+        if x0 + view_w > img.width or y0 + view_h > img.height:
+            return
+        layer = Image.new("RGBA", (view_w, view_h), INK + (0,))
+        draw = ImageDraw.Draw(layer)
+        font = self.font(BODY_PX, bold=False)
+        for i, line in enumerate(lines):
+            top = (i - scroll) * line_h
+            if top + line_h < 0 or top > view_h:
+                continue
+            draw.text((0, top + line_h / 2.0), line, font=font, fill=TEXT_PREVIEW, anchor="lm")
+        if scroll > 0.01:
+            fade = max(1, int(line_h * 0.9))
+            mask = Image.new("L", (view_w, view_h), 255)
+            mdraw = ImageDraw.Draw(mask)
+            for y in range(min(fade, view_h)):
+                mdraw.line((0, y, view_w, y), fill=int(255 * (y / fade) ** 1.4))
+            alpha = layer.getchannel("A")
+            layer.putalpha(Image.composite(alpha, Image.new("L", alpha.size, 0), mask))
+        img.alpha_composite(layer, (x0, y0))
+
+    def _fit_right(self, text: str, font, max_px: float) -> str:
+        """Ellipsize from the right: for a word that cannot fit a line."""
+        from PIL import Image, ImageDraw
+
+        draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+
+        def width(value: str) -> float:
+            try:
+                box = draw.textbbox((0, 0), value, font=font)
+                return box[2] - box[0]
+            except Exception:
+                return len(value) * 6.0
+
+        if max_px <= 0 or width(text) <= max_px:
+            return text
+        trimmed = text
+        while trimmed and width(trimmed + "…") > max_px:
+            trimmed = trimmed[:-1]
+        return trimmed + "…" if trimmed else ""
 
     def _fit(self, text: str, font, max_px: float) -> str:
         """Ellipsize from the *left*: for live text the newest words matter."""
@@ -664,6 +767,12 @@ class FloatingBubble:
         self._bar_vals: list[float] = [BAR_W / 2.0] * BAR_COUNT
         self._xy = (0, 0)
         self._pill_w = BUBBLE_W
+        self._pill_h = BUBBLE_H
+        # Body text under the header row, wrapped, and how far it has scrolled.
+        self._body = ""
+        self._lines: list[str] = []
+        self._scroll = 0.0
+        self._scroll_target = 0.0
         self._drag: tuple[int, int] | None = None
         self._drag_moved = False
 
@@ -759,8 +868,8 @@ class FloatingBubble:
         self._post(lambda: self._do_set_state(state, text))
 
     def set_text(self, text: str) -> None:
-        """Update the label only -- used by the live transcript preview."""
-        self._post(lambda: self._do_set_text(text))
+        """Set the body text -- the live transcript, under the status row."""
+        self._post(lambda: self._do_set_body(text))
 
     def set_translate(self, on: bool) -> None:
         self._post(lambda: self._do_set_translate(bool(on)))
@@ -771,8 +880,10 @@ class FloatingBubble:
         except Exception:
             self._level = 0.0
 
-    def flash_done(self, text: str = "Collé", ms: int = 950) -> None:
-        self._post(lambda: self._do_flash_done(text, ms))
+    def flash_done(self, text: str = "Collé", ms: int = 950, body: str | None = None) -> None:
+        """Closing beat: `text` on the status row, `body` (the final
+        transcript) in the text area, then fade out after `ms`."""
+        self._post(lambda: self._do_flash_done(text, ms, body))
 
     def hide(self) -> None:
         self._post(self._do_hide)
@@ -822,27 +933,47 @@ class FloatingBubble:
         return True
 
     # --- Tk thread: placement ------------------------------------------------
-    def _resize_for(self, label: str) -> None:
-        """Grow the pill so `label` fits, within PREVIEW_W_MAX."""
+    def _relayout(self) -> None:
+        """Size the bubble for the current label and body text.
+
+        Width: the compact pill, or the card width once there is body text.
+        Height: one header row plus up to BODY_MAX_LINES lines; beyond that the
+        text scrolls instead of growing. Neither dimension shrinks while the
+        bubble is up -- the live preview rewrites its text every second, and a
+        shape that re-fits itself each time jitters in the corner of the eye.
+        """
         renderer = self._renderer
         if renderer is None:
             return
-        badge = 38 if self._translate else 0
-        needed = 38 + badge + renderer.text_width(label) + 10 + (BAR_COUNT - 1) * BAR_GAP + 16 + 10
-        # Quantised, and never shrinking while the bubble is up: live preview
-        # text grows word by word, and a pill that re-fits itself on every word
-        # jitters continuously in the corner of the eye.
-        step = 48
-        target = int(max(BUBBLE_W, min(PREVIEW_W_MAX, math.ceil(needed / step) * step)))
-        if self._visible and target < self._pill_w:
+        if self._body:
+            width = CARD_W
+        else:
+            badge = 38 if self._translate else 0
+            needed = (38 + badge + renderer.text_width(self._label) + 10
+                      + (BAR_COUNT - 1) * BAR_GAP + 16 + 10)
+            step = 48
+            width = int(max(BUBBLE_W, min(LABEL_W_MAX, math.ceil(needed / step) * step)))
+        self._lines = renderer.wrap(self._body, width - 2 * BODY_PAD_X) if self._body else []
+        visible = min(len(self._lines), BODY_MAX_LINES)
+        height = GlassRenderer.card_height(visible)
+
+        target = float(max(0, len(self._lines) - visible))
+        if target < self._scroll:
+            # Text got shorter (the preview window moved on): no reverse
+            # animation, just show the end.
+            self._scroll = target
+        self._scroll_target = target
+
+        if self._visible:
+            width = max(width, self._pill_w)
+            height = max(height, self._pill_h)
+        if (width, height) == (self._pill_w, self._pill_h):
             return
-        if target == self._pill_w:
-            return
-        self._pill_w = target
-        renderer.set_width(target)
+        self._pill_w, self._pill_h = width, height
+        renderer.set_size(width, height)
         if self._win is not None:
             try:
-                self._win.geometry(f"{self._renderer.canvas_w}x{self._renderer.canvas_h}")
+                self._win.geometry(f"{renderer.canvas_w}x{renderer.canvas_h}")
             except Exception:
                 pass
 
@@ -854,9 +985,13 @@ class FloatingBubble:
         cw, ch = renderer.canvas_w, renderer.canvas_h
 
         if self.pos is not None:
-            # Stored position is the pill's top-left; the canvas is padded.
+            # Stored position is the compact pill's top-left; the canvas is
+            # padded. In the lower half of the screen the card grows upwards,
+            # so it keeps its bottom edge and never runs off the screen.
             x = int(self.pos[0]) - renderer.pad
             y = int(self.pos[1]) - renderer.pad
+            if int(self.pos[1]) > (top + bottom) // 2:
+                y -= renderer.height - int(round(BUBBLE_H * self._scale))
         else:
             x = left + (right - left - cw) // 2
             margin = int(MARGIN * self._scale)
@@ -873,7 +1008,11 @@ class FloatingBubble:
             return
         self._cancel_hide()
         self._alpha = 1.0
+        # A new dictation starts from the compact pill, with no text.
+        self._visible = False
+        self._body, self._scroll, self._scroll_target = "", 0.0, 0.0
         self._do_set_state(state, text)
+        self._relayout()
         self._place()
         try:
             self._win.deiconify()
@@ -897,14 +1036,23 @@ class FloatingBubble:
         if text == self._label:
             return
         self._label = text
-        self._resize_for(text)
+        self._relayout()
+        if self._visible:
+            self._place()
+
+    def _do_set_body(self, text: str) -> None:
+        text = " ".join(str(text or "").split())
+        if text == self._body:
+            return
+        self._body = text
+        self._relayout()
         if self._visible:
             self._place()
 
     def _do_set_translate(self, on: bool) -> None:
         self._translate = on
 
-    def _do_flash_done(self, text: str, ms: int) -> None:
+    def _do_flash_done(self, text: str, ms: int, body: str | None = None) -> None:
         if self._win is None:
             self._do_show("done", text or "Collé")
         else:
@@ -921,6 +1069,8 @@ class FloatingBubble:
                 self._visible = True
                 if self._anim_id is None:
                     self._tick()
+        if body is not None:
+            self._do_set_body(body)
         try:
             self._hide_id = self._root.after(max(0, int(ms)), self._fade_out)
         except Exception:
@@ -931,6 +1081,8 @@ class FloatingBubble:
         self._visible = False
         self._state = "hidden"
         self._label = ""
+        self._body, self._lines = "", []
+        self._scroll = self._scroll_target = 0.0
         if self._anim_id is not None:
             try:
                 self._root.after_cancel(self._anim_id)
@@ -1044,7 +1196,7 @@ class FloatingBubble:
             return
         image = self._renderer.frame(
             self._state, self._label, self._phase, self._level,
-            self._bar_vals, self._translate,
+            self._bar_vals, self._translate, self._lines, self._scroll,
         )
         self._layered.blit(image, self._xy[0], self._xy[1], self._alpha)
 
@@ -1059,6 +1211,9 @@ class FloatingBubble:
             for i, target in enumerate(targets):
                 ease = EASE_UP if target > self._bar_vals[i] else EASE_DOWN
                 self._bar_vals[i] += (target - self._bar_vals[i]) * ease
+            gap = self._scroll_target - self._scroll
+            self._scroll = (self._scroll_target if abs(gap) < 0.01
+                            else self._scroll + gap * SCROLL_EASE)
             self._render()
         except Exception as exc:
             debug_log(f"bubble: animation stopped ({exc!r})")

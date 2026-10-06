@@ -23,8 +23,11 @@ Dicter en français, coller en anglais.
 ### 2. 💬 Aperçu du texte dans la bulle (Live Preview)
 Les mots s'affichent dans la bulle **pendant que l'on parle**, pas seulement à
 la fin. Toutes les ~1,4 s, un extrait des **7 dernières secondes** est transcrit
-et affiché ; la bulle s'élargit par paliers pour l'accueillir et tronque par la
-gauche, de sorte que ce sont toujours les derniers mots qui restent lisibles.
+puis raccordé au texte déjà affiché, là où les deux se recouvrent. Depuis la
+1.3.0, la bulle garde sa largeur et **s'agrandit vers le bas** jusqu'à trois
+lignes, puis le texte **défile vers le haut** (la ligne la plus ancienne
+s'estompe), comme dans Handy. Avant, elle s'élargissait en tronquant par la
+gauche, et l'œil devait courir après la fin de la phrase.
 Réglage « Aperçu dans la bulle », activé par défaut.
 
 * **Pourquoi c'est gratuit** : pendant la dictée l'iGPU ne fait rien — la passe
@@ -52,9 +55,29 @@ Réglage « Aperçu dans la bulle », activé par défaut.
 * **Typographie française** : espace avant `: ; ! ?` et à l'intérieur des
   guillemets, pas avant `,` ni `.`. Le texte part dans des e-mails.
 
+### 4. 📦 Catalogue de modèles (inspiré de Handy)
+Onglet **Modèles** : 56 modèles Whisper — OpenVINO (iGPU Intel) de Tiny à
+Large v3 Turbo en FP16/INT8/INT4, et faster-whisper (CPU) — avec jauges
+vitesse/précision, filtres (recommandés, installés, français, moteur) et
+téléchargement à la demande, reprise après interruption. Au premier lancement,
+un écran d'accueil propose de choisir son modèle ; le modèle inclus reste
+utilisable immédiatement.
+
+* **Hors ligne par construction** : rien n'est téléchargé sans un clic, chaque
+  modèle est épinglé (révision + SHA-256) et vérifié, et une stratégie
+  d'organisation (GPO / `policy.json`) peut couper les téléchargements, imposer
+  un miroir interne, restreindre la liste ou proposer l'import depuis un
+  partage réseau. Voir [SECURITY.md](SECURITY.md#21-stratégie-dorganisation-modèles).
+
 ---
 
 ## 🔭 Pistes suivantes
+
+* **NVIDIA Nemotron 3.5 ASR Streaming** (600 M, multilingue dont le français,
+  ~9 % de WER FLEURS-FR annoncé par NVIDIA, ~3,8× temps réel sur CPU via ONNX).
+  Vrai modèle *streaming* : idéal pour la bulle en direct. Demande un troisième
+  moteur (onnxruntime + boucle de décodage RNNT à cache), à valider sur la
+  licence du modèle et des exports ONNX avant intégration au catalogue.
 
 * Signature Authenticode de l'installeur (chaîne CI déjà en place, il manque le
   certificat) — voir [SECURITY.md](SECURITY.md).

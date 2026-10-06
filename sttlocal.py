@@ -145,8 +145,12 @@ class DictationEngine:
         compute_type: str = "int8",
         language: str | None = "fr",
         backend: str = "faster-whisper",
+        offline: bool = False,
     ) -> None:
         self.model_name = model_name
+        # True: never fetch a model by name from the network (faster-whisper
+        # otherwise downloads "small" & co. from Hugging Face on first load).
+        self.offline = offline
         self.device = device
         self.compute_type = compute_type
         self.language = language
@@ -165,6 +169,7 @@ class DictationEngine:
                 self.device,
                 self.compute_type,
                 self.language,
+                offline=self.offline,
             )
         self._transcriber.load()
 

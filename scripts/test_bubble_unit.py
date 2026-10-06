@@ -66,13 +66,13 @@ class TestGlassRenderer(unittest.TestCase):
         cy = self.renderer.pad + self.renderer.height // 2
         self.assertGreater(frame.getpixel((cx, cy))[3], 240)
 
-    def test_pill_grows_with_text(self):
-        from floating_bubble import BUBBLE_W, PREVIEW_W_MAX, GlassRenderer
+    def test_label_widens_the_bare_pill_up_to_the_card(self):
+        from floating_bubble import BUBBLE_W, LABEL_W_MAX, GlassRenderer
 
         short = self.renderer.text_width("Collé")
-        long = self.renderer.text_width("Bonjour Marc, je te confirme le rendez-vous de mardi.")
+        long = self.renderer.text_width("Accélération iGPU indisponible sur ce PC")
         self.assertGreater(long, short)
-        wide = GlassRenderer(width=min(PREVIEW_W_MAX, int(BUBBLE_W + long)), scale=1.0)
+        wide = GlassRenderer(width=min(LABEL_W_MAX, int(BUBBLE_W + long)), scale=1.0)
         self.assertGreater(wide.canvas_w, self.renderer.canvas_w)
 
     def test_long_label_is_ellipsized_from_the_left(self):
@@ -117,6 +117,90 @@ class TestGlassRenderer(unittest.TestCase):
         seen = {state: self.frame(state=state, label="x").tobytes()
                 for state in ("listening", "transcribing", "preview", "done")}
         self.assertEqual(len(set(seen.values())), 4)
+
+
+class TestCardBody(unittest.TestCase):
+    """Live text grows the bubble downwards and scrolls, never sideways."""
+
+    def setUp(self):
+        from floating_bubble import GlassRenderer
+
+        self.renderer = GlassRenderer(scale=1.0)
+        self.bars = [4.0, 8.0, 12.0, 7.0, 5.0]
+
+    def test_wrap_fits_the_card(self):
+        from floating_bubble import CARD_W, BODY_PAD_X
+
+        text = "ceci est une phrase assez longue pour tenir sur plusieurs lignes " * 4
+        width = CARD_W - 2 * BODY_PAD_X
+        lines = self.renderer.wrap(text, width)
+        self.assertGreater(len(lines), 2)
+        for line in lines:
+            self.assertLessEqual(self.renderer.text_width(line, 12.5), width + 1)
+        self.assertEqual(" ".join(lines).split(), text.split())
+
+    def test_card_grows_in_height_only(self):
+        from floating_bubble import GlassRenderer, BODY_MAX_LINES, CARD_W
+
+        heights = [GlassRenderer.card_height(n) for n in range(BODY_MAX_LINES + 1)]
+        self.assertEqual(heights, sorted(set(heights)))
+        self.renderer.set_size(CARD_W, heights[-1])
+        lines = ["ligne un", "ligne deux", "ligne trois", "ligne quatre"]
+        frame = self.renderer.frame("listening", "À l'écoute…", 1.0, 0.5, self.bars,
+                                    lines=lines, scroll=1.0)
+        self.assertEqual(frame.size, (self.renderer.canvas_w, self.renderer.canvas_h))
+        w, h = frame.size
+        for xy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+            self.assertEqual(frame.getpixel(xy)[3], 0)
+
+    def test_scroll_moves_the_text(self):
+        from floating_bubble import GlassRenderer, BODY_MAX_LINES, CARD_W
+
+        self.renderer.set_size(CARD_W, GlassRenderer.card_height(BODY_MAX_LINES))
+        lines = ["alpha beta", "gamma delta", "epsilon zeta", "eta theta"]
+        a = self.renderer.frame("listening", "", 1.0, 0.0, self.bars, lines=lines, scroll=0.0)
+        b = self.renderer.frame("listening", "", 1.0, 0.0, self.bars, lines=lines, scroll=1.0)
+        self.assertNotEqual(a.tobytes(), b.tobytes())
+
+
+class TestMergePreview(unittest.TestCase):
+    """The live preview transcribes a sliding tail; the bubble must accumulate."""
+
+    @classmethod
+    def setUpClass(cls):
+        import types
+
+        for name in ("webview", "requests", "sounddevice", "pynput", "pynput.keyboard"):
+            sys.modules.setdefault(name, types.ModuleType(name))
+        sys.modules["pynput"].keyboard = sys.modules["pynput.keyboard"]
+        sys.modules["pynput.keyboard"].Controller = object
+        sys.modules["pynput.keyboard"].Key = object
+        try:
+            from plume import merge_preview
+        except Exception as exc:  # noqa: BLE001
+            raise unittest.SkipTest(f"plume not importable here: {exc}")
+        cls.merge = staticmethod(merge_preview)
+
+    def test_overlap_is_stitched(self):
+        shown = "Bonjour à tous, je voulais vous parler du projet"
+        tail = "vous parler du projet de migration demain"
+        self.assertEqual(self.merge(shown, tail),
+                         "Bonjour à tous, je voulais vous parler du projet de migration demain")
+
+    def test_cut_first_word_is_skipped(self):
+        shown = "nous avons validé le budget pour la suite"
+        tail = "get pour la suite des opérations"
+        self.assertEqual(self.merge(shown, tail),
+                         "nous avons validé le budget pour la suite des opérations")
+
+    def test_revision_replaces_the_end(self):
+        shown = "il faut envoyer le rapport à Marc"
+        tail = "envoyer le rapport à Marc Dupont."
+        self.assertEqual(self.merge(shown, tail), "il faut envoyer le rapport à Marc Dupont.")
+
+    def test_no_overlap_keeps_only_new_text(self):
+        self.assertEqual(self.merge("un deux trois", "quatre cinq six"), "quatre cinq six")
+        self.assertEqual(self.merge("", "salut"), "salut")
 
 
 class TestPremultipliedAlpha(unittest.TestCase):
@@ -186,6 +270,7 @@ class TestBubbleLogic(unittest.TestCase):
         bubble.set_text("hello")
         bubble.set_translate(True)
         bubble.flash_done("Collé")
+        bubble.flash_done("Collé", 1200, body="un texte")
         bubble.hide()
         bubble.shutdown()
 

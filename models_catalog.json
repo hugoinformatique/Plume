@@ -1,0 +1,4215 @@
+{
+ "version": 1,
+ "models": [
+  {
+   "id": "ov-small-fp16-bundled",
+   "name": "Whisper Small",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "small",
+   "multilingual": true,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 493,
+   "bundled": true,
+   "path": "models\\openvino\\whisper-small",
+   "note": "Inclus dans l'installeur. Fonctionne sans aucun téléchargement."
+  },
+  {
+   "id": "ov-tiny-fp16",
+   "name": "Whisper Tiny",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "tiny",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 84,
+   "repo": "OpenVINO/whisper-tiny-fp16-ov",
+   "revision": "44662d68573bd732e50fc295d1c1ec47e77f67df",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3742
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 59104668,
+     "sha256": "c396b01cec40fe6873d7aa5a367ab8204175207cef4cb829027285f6200e69cb"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 342799
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 16416874,
+     "sha256": "3a5370a29ae8c03c1ec604414c2fafed0469ad7ff85a62c88e368ab7e1be6eb6"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 165493
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-tiny-int4",
+   "name": "Whisper Tiny",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "tiny",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 41,
+   "repo": "OpenVINO/whisper-tiny-int4-ov",
+   "revision": "2a7888b86d3b30c07b88a945ec6e5f2b6a98c913",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3742
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 443
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 25255779,
+     "sha256": "dc323b653e4bf9ccbe935a0f2a97bb196d924ce0c6eb04126802baabf03f8cb3"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 430934
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 6882592,
+     "sha256": "73bded2028ecc08e5a077d3f588e806550cdb88e0d4f5d02488791ae0f38df5e"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 227102
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-tiny-int8",
+   "name": "Whisper Tiny",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "tiny",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 49,
+   "repo": "OpenVINO/whisper-tiny-int8-ov",
+   "revision": "a850762d97243dee30f46ca309720541af619ab0",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3742
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 443
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 29849907,
+     "sha256": "c107778fc23930d2f3cc36f8cad42f10b84a7cadb573f2dca76ce9277401f4c3"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 389347
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 10040176,
+     "sha256": "f0791bd7ff6da4f6daa7be62bc7b266595011186c1d388c361e97392335874a9"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 203118
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-tiny-en-fp16",
+   "name": "Whisper Tiny (anglais)",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "tiny",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 84,
+   "repo": "OpenVINO/whisper-tiny.en-fp16-ov",
+   "revision": "82b00e6b7ce190802f654f891257ccdbc50faadb",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1616
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 59103900,
+     "sha256": "90bca4ee764eeae6b964c96e4fc810ddb1e18f3b926f734be979adfa8c0ff52a"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 342799
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 16416874,
+     "sha256": "59d8c23f934ec6ab02cd998aa949cd0546dcb99432dddaaa384bedceec942694"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 165493
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-tiny-en-int4",
+   "name": "Whisper Tiny (anglais)",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "tiny",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 41,
+   "repo": "OpenVINO/whisper-tiny.en-int4-ov",
+   "revision": "2c4a4cb35a33f827f324c55f474d9197c586b485",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1616
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 449
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 25255392,
+     "sha256": "e133f3fd1745dff94562ba8282fecab354141c38e9a95ec7832a13365dd1a271"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 430933
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 6882592,
+     "sha256": "34b25ed703164b7bac0d57a6176348087346e083368e6d2eb0d6ce3778519252"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 227102
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-tiny-en-int8",
+   "name": "Whisper Tiny (anglais)",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "tiny",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 49,
+   "repo": "OpenVINO/whisper-tiny.en-int8-ov",
+   "revision": "5b32d1ceafd990018579cb0501ee0623865feb8f",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1616
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 449
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 29849520,
+     "sha256": "9286e1953d8471b8257e8be414731ba27de30662b3d4ddf1c90dc90d2d1716fb"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 389347
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 10040176,
+     "sha256": "0563d060a80fa1b64b57ef2abbc8436313c17f5f82893c03b4fad66a0d765f3d"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 203118
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-base-fp16",
+   "name": "Whisper Base",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "base",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 154,
+   "repo": "OpenVINO/whisper-base-fp16-ov",
+   "revision": "84fbe975a79a8c996fd32c036558f29e2db6670f",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3802
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 104006812,
+     "sha256": "36f67da0ba9327bf817a258855bf696ad01cbf899268bc6c06f7e10c448f0427"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 496004
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 41181290,
+     "sha256": "9ee2fa771d004d1af47ffc7da0909f2025d43b7df05e5c92532d959b9c2db234"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 241299
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-base-int4",
+   "name": "Whisper Base",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "base",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 64,
+   "repo": "OpenVINO/whisper-base-int4-ov",
+   "revision": "21b22adb8e49b79dab004804a1b40655a4767c37",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3802
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 443
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 40228835,
+     "sha256": "2dd4497dc017a79fd7816355a90eae0578041acb0db09d706f71a6367cdb4999"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 627401
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 14451360,
+     "sha256": "1e27d9ae27adaf114c8ec1736d8b9afcc6f73702984736d43cc6678a4dcfaf37"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 332326
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-base-int8",
+   "name": "Whisper Base",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "base",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 85,
+   "repo": "OpenVINO/whisper-base-int8-ov",
+   "revision": "0606293f0511136ada21755a265492f623a934b8",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1320
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3802
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 443
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 52439987,
+     "sha256": "1e373d629c4a1a5c7a1964188f77c2b52b0bb488f27015fd9dc35bcb1e7eef42"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 564428
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 23097456,
+     "sha256": "a0aa4518850411dfadc7799b426d7c08e966a85367be96588432fbadf40789d8"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 295834
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-base-en-fp16",
+   "name": "Whisper Base (anglais)",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "base",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 154,
+   "repo": "OpenVINO/whisper-base.en-fp16-ov",
+   "revision": "51c73092da9828e752decacb460aada348527803",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1526
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 104005788,
+     "sha256": "5847fe5e4a0e0898d3860fc8f7aa7583f50a6d3f56a614ba7812da3bb033a30d"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 496004
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 41181290,
+     "sha256": "aefdc1665bf410d6c668d49d0e9440016a7e12a4e13234700ab982bf6a34c1ce"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 241299
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-base-en-int4",
+   "name": "Whisper Base (anglais)",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "base",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 64,
+   "repo": "OpenVINO/whisper-base.en-int4-ov",
+   "revision": "b0da25f7e43548df7f35fb69fc7609c08242150a",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1526
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 449
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 40228320,
+     "sha256": "c1c6c3c15596ebdb06cce5d73441a361112314869a1807a28164ba5bae64331e"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 627401
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 14451360,
+     "sha256": "a416a67095135c5cab37d2cad66ca637638257f39081ce987983e2209689405a"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 332326
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-base-en-int8",
+   "name": "Whisper Base (anglais)",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "base",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 85,
+   "repo": "OpenVINO/whisper-base.en-int8-ov",
+   "revision": "3b292a83752fbfcad0bd6384bcf71d0b1fc4fe74",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1272
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1526
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 449
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 52439472,
+     "sha256": "fa97c0aa3989311aca9eeaa72997d2d14ae112b0c8a54d055a4d7dca88bca1e9"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 564428
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 23097456,
+     "sha256": "f2efb087f58680a7d7cc9916a3ab8712e776ddf579b7dcce38945da08441609b"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 295834
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-small-fp16",
+   "name": "Whisper Small",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "small",
+   "multilingual": true,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 493,
+   "repo": "OpenVINO/whisper-small-fp16-ov",
+   "revision": "2410d022171ca8a97343182f88eec8807a324db9",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1325
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3841
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 307161756,
+     "sha256": "31ce50290e94bf7d59e9011514cc62fc8d24621026a1aba9982c02a8ba217e29"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 960207
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 176308330,
+     "sha256": "771c2f08bc68f51d19d0c1e5ce13111ed9828a7e475df98eddb4043dd756f3f2"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 469182
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-small-int4",
+   "name": "Whisper Small",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "small",
+   "multilingual": true,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 162,
+   "repo": "OpenVINO/whisper-small-int4-ov",
+   "revision": "60d873403eb252f1de6b895833feaadfa64ea4cd",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1325
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3841
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 445
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 99801315,
+     "sha256": "e17d12c71b443e2c64ab302f84e0684dd0271ef0693c9ab1b521471b1788703e"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1218530
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 52283296,
+     "sha256": "6325eda09c3898a8c49d2270d1a60a9ea27f1d2b87765675cc7695090c4aa11a"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 649587
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-small-int8",
+   "name": "Whisper Small",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "small",
+   "multilingual": true,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 257,
+   "repo": "OpenVINO/whisper-small-int8-ov",
+   "revision": "5b831719e093f86e1970be663e524fe001489f9b",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1325
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3841
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 445
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 154571955,
+     "sha256": "836642928d3354f0f239a45a4166bdd42647cc0e085b7e9d85b303d050e55a3b"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1092851
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 92204656,
+     "sha256": "cb4ce5067a24d0edf1f29ce4ed7162958be9c5efa7f4cc357b23aaac224d736e"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 574964
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-small-en-fp16",
+   "name": "Whisper Small (anglais)",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "small",
+   "multilingual": false,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 493,
+   "repo": "OpenVINO/whisper-small.en-fp16-ov",
+   "revision": "12c7b47492597de0a3b5b552cdb0e62c81d3679a",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1277
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1926
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 307160220,
+     "sha256": "53ffbc34e326a8c96eb4ded26f3967995be4edf8b88e442a98165fa5cadfac72"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 960207
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 176308330,
+     "sha256": "dd8dad5b32a8b7e1fee1ff9fbc84b2ed2418fb351a9637983e0921f4b37fca8a"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 469182
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-small-en-int4",
+   "name": "Whisper Small (anglais)",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "small",
+   "multilingual": false,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 162,
+   "repo": "OpenVINO/whisper-small.en-int4-ov",
+   "revision": "00df8882e77a1f0358fcfccf16ee1b33594dd401",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1277
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1926
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 451
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 99800544,
+     "sha256": "7d37c7de0d950d54c7554b29e9523a6370320422897a33d709a6c259383bf3d6"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1218530
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 52283296,
+     "sha256": "e3c12534d7d2283d591208844a98bb4ec71fa4af951602dc23f1892c533ea443"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 649587
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-small-en-int8",
+   "name": "Whisper Small (anglais)",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "small",
+   "multilingual": false,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 257,
+   "repo": "OpenVINO/whisper-small.en-int8-ov",
+   "revision": "cc80452e452a46978219a7069ed96a6e47cabe44",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1277
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1926
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 451
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 154571184,
+     "sha256": "d7746da91edc40f2762dbe8c7c47ebfd4bdd7adf54b238efe12396cf79f7c944"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1092851
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 92204656,
+     "sha256": "32461654628c8a3c2a6279234cedb436844d130e4d9ce062e28b6cc2e432ec07"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 574964
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-medium-fp16",
+   "name": "Whisper Medium",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "medium",
+   "multilingual": true,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 1539,
+   "repo": "OpenVINO/whisper-medium-fp16-ov",
+   "revision": "eddc8397f55af66a5c4e411893e1b21caf187f0b",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1326
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3750
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 913283228,
+     "sha256": "d89a0b3d8a77cb4b619a3555db9fdee5bf82b2254ff0a50ae8dc9edc1d0aec25"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1893862
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 614432874,
+     "sha256": "8784a18663a2794dfe89624e6f775de29fe24546acffc4da4fd8bb2b0173cf33"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 931771
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-medium-int4",
+   "name": "Whisper Medium",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "medium",
+   "multilingual": true,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 446,
+   "repo": "OpenVINO/whisper-medium-int4-ov",
+   "revision": "14bba652dc6604717bf1cbdf358645d414548522",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1326
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3750
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 447
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 264595939,
+     "sha256": "a6330bbdc720f1b0a2c757f5fd14fbfa6844719e324d7b66686b65b8e155d19f"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2411268
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 169649312,
+     "sha256": "05af9a9375adbc8e2c50fe8388e90ecd8d220d26380c8844201517fbd4993ffd"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1291921
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-medium-int8",
+   "name": "Whisper Medium",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "medium",
+   "multilingual": true,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 784,
+   "repo": "OpenVINO/whisper-medium-int8-ov",
+   "revision": "8d43cce846729381f56bd45a1c70925cee2222ff",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1326
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3750
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 447
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 459016627,
+     "sha256": "4ff8ba47640c78e30fdfd6b1c91f69ead9f67047877ee38baf83349927b429eb"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2160825
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 313391216,
+     "sha256": "e74ff119334068b54a6da0b039d9f8a7a8caa5a2b0a5e940f11eb4a20b2251e1"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1142319
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2194
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282713
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-medium-en-fp16",
+   "name": "Whisper Medium (anglais)",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "medium",
+   "multilingual": false,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 1539,
+   "repo": "OpenVINO/whisper-medium.en-fp16-ov",
+   "revision": "6d58674d6e92d11b724ba93f03be179a6db0d281",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1278
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1942
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 913281180,
+     "sha256": "356d957b4df799560ae8f651412575a7bb66a0f38b00f419bd70684711dac2c6"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 1893864
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 614432874,
+     "sha256": "2d3b9ebc314b394940fabdff4a6d3cff8fea241fdd2b60f6d0107c3150e1b0a5"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 931771
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-medium-en-int4",
+   "name": "Whisper Medium (anglais)",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "medium",
+   "multilingual": false,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 446,
+   "repo": "OpenVINO/whisper-medium.en-int4-ov",
+   "revision": "d9d0cb981105544237fea92524f2a34a7c677ab5",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1278
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1942
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 453
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 264594912,
+     "sha256": "7ed29c02f8949ee2e193f0aff45f260606675067399ef81d61f86fea5eb7ea0b"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2411268
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 169649312,
+     "sha256": "4b122acf081730e41e826768ec996ea859a4f278229c0c03c6f442140ff82417"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1291921
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-medium-en-int8",
+   "name": "Whisper Medium (anglais)",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "medium",
+   "multilingual": false,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 784,
+   "repo": "OpenVINO/whisper-medium.en-int8-ov",
+   "revision": "6d1cdfd1b6065e651ed9fa6f9bbaf09a8538ea11",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1278
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1942
+    },
+    {
+     "path": "merges.txt",
+     "size": 456318
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 453
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 459015600,
+     "sha256": "42e5d678ac3b4982f8a326eed271c7e652b36992c27fdb603cb3903d247d5145"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2160825
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 749930,
+     "sha256": "7045e2ab69c216fa4ef1d129fcce4d36bcf5583f01b823279278b52626238e0c"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 313391216,
+     "sha256": "9b115c81aa4ca44b88cdd29af5b346558882a707468c891a447ea41e250b1931"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1142319
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1926439,
+     "sha256": "8c9def49b61ff1cdd929b1c4b035e6714f69157587ada9cbb61cb15d6248ea2b"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2173
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3855707
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282692
+    },
+    {
+     "path": "vocab.json",
+     "size": 798156
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-large-v2-fp16",
+   "name": "Whisper Large v2",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "large-v2",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 3097,
+   "repo": "OpenVINO/whisper-large-v2-fp16-ov",
+   "revision": "bb163820f2a615bdf4418b2c6faafd076c24c632",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 1301
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4288
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 1813040796,
+     "sha256": "d2b3230fbaeb9aab5df4c74aa6661605aad9937bc641dc673870fa2a69b85b39"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2510647
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9775
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 1273569386,
+     "sha256": "35edc023373ac075105d72120d17741c158db89991b789027b196cd71066763f"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1239354
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27087
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 315
+    },
+    {
+     "path": "processor_config.json",
+     "size": 409
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 2084
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-large-v2-int4",
+   "name": "Whisper Large v2",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "large-v2",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 862,
+   "repo": "OpenVINO/whisper-large-v2-int4-ov",
+   "revision": "51bebb47ea02bc300f7a3b7f7767e18f1b887ba3",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 1301
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4288
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 477
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 505727715,
+     "sha256": "c01c25f780dc408673f59de86e45174a828f9e381d31c45ab1929397be2a025f"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 3204675
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9775
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 344910240,
+     "sha256": "044ff77c8b5b30e8f7f575c1ac031be51c82d66edbc6f7ba04190cda3579dd05"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1721508
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27087
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 315
+    },
+    {
+     "path": "processor_config.json",
+     "size": 409
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 2084
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-large-v2-int8",
+   "name": "Whisper Large v2",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "large-v2",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 1567,
+   "repo": "OpenVINO/whisper-large-v2-int8-ov",
+   "revision": "64d610787b33f4cfdb7503642b009903c0a920f8",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 1301
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4288
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 477
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 910371507,
+     "sha256": "854e98c3bc31a072daf832fa9a945a95184835fc627f024eb8e2bc69ebac7e0a"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2865321
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9775
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 645148272,
+     "sha256": "9a93a2ff40d2ab545f76b652728c49f535afdf73ce52a5da11a223aab1c8c060"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1518760
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898933,
+     "sha256": "846f3c65f7a71f120fce7aaaf41b342f0767eb13e3c4e7c2a54f1d49b5c38fda"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27087
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 315
+    },
+    {
+     "path": "processor_config.json",
+     "size": 409
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930494
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 2084
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-large-v3-fp16",
+   "name": "Whisper Large v3",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "large-v3",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 3099,
+   "repo": "OpenVINO/whisper-large-v3-fp16-ov",
+   "revision": "220761e60602a5ca694c409d5f424563b75d6820",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1195
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3898
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 1813043356,
+     "sha256": "13542f8948ac82e3ffa1bacb54e38de784f35383bb2cda495ddd53e9f864577e"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2514921
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 1273938026,
+     "sha256": "76de5b22435747d7f0d7f74b003acd23ab5c10b7e1198d36373cdf0f6975b630"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1239276
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-large-v3-int4",
+   "name": "Whisper Large v3",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "large-v3",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 864,
+   "repo": "OpenVINO/whisper-large-v3-int4-ov",
+   "revision": "95f08bc1b2b53dafaecae3d806b056adecc0be33",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1195
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3898
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 451
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 505728998,
+     "sha256": "9b6c32730575fd4792dfa9c01dc432033ccd6f4c5819cbfee29885f12dfe9484"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 3208882
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 345094560,
+     "sha256": "678fbeebf9856e533f2ea4515608d0dec6cb6abb0c3caf5169f03654365fb952"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1721425
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-large-v3-int8",
+   "name": "Whisper Large v3",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "large-v3",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 1568,
+   "repo": "OpenVINO/whisper-large-v3-int8-ov",
+   "revision": "e197310d1fe6d5b40d0ce84c2614a547de21cb62",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1195
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3898
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 451
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 910372790,
+     "sha256": "fdf13685d5a9c427b9aa5893c2baef362f1e4dddfbf5bf8a47fc03acb35a45ea"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 2869528
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 645332592,
+     "sha256": "fffcbf47a4cfd5a1e3f57c0569f5ef706245b798ef626db5ffea7b84166ed865"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1518681
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-large-v3-turbo-fp16",
+   "name": "Whisper Large v3 Turbo",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "large-v3-turbo",
+   "multilingual": true,
+   "speed": 3,
+   "accuracy": 5,
+   "size_mb": 1628,
+   "repo": "OpenVINO/whisper-large-v3-turbo-fp16-ov",
+   "revision": "0250c28d68c7c10d6b5cb39707e876c0c66ab6f8",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1192
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3767
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 343818396,
+     "sha256": "58fbe879d2e028fc7792036ba660fde0e6c8dd85b71d596cd1a144672a807b73"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 344388
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9779
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 1273938026,
+     "sha256": "d36aff56fa2215fd93ffe4e4eb17be8a97fbad16f97f6c96126d79161b5e9b83"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1239274
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27091
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-large-v3-turbo-int4",
+   "name": "Whisper Large v3 Turbo",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "large-v3-turbo",
+   "multilingual": true,
+   "speed": 3,
+   "accuracy": 5,
+   "size_mb": 478,
+   "repo": "OpenVINO/whisper-large-v3-turbo-int4-ov",
+   "revision": "ae50b4d9a9dbaf16f2df59c23f3984e42f864dfc",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1192
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3767
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 622
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 121954278,
+     "sha256": "70a34bd26aa8b802535420239d61b8d6cc0876ef777046d395c788435bc5572e"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 433734
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9779
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 345094560,
+     "sha256": "86edfce9765b229a6a47b0036ef2eb96ff898675d424c51fc2b165e088d3bbc4"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1721370
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27091
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-large-v3-turbo-int8",
+   "name": "Whisper Large v3 Turbo",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "large-v3-turbo",
+   "multilingual": true,
+   "speed": 3,
+   "accuracy": 5,
+   "size_mb": 828,
+   "repo": "OpenVINO/whisper-large-v3-turbo-int8-ov",
+   "revision": "b568445dd5dc8c695bde596f8acbb4694fd6ba64",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1192
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3767
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 622
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 172534710,
+     "sha256": "c064991cbafc4381567d29972b7013dc24026de9c326d03eb1e6e4fc44aa959f"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 391642
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9779
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 645332592,
+     "sha256": "0590a8f35f96d57801c55990028d917821ac721026e34b7f3f59d7561fc908e6"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1518660
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27091
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-distil-large-v2-fp16",
+   "name": "Distil-Whisper Large v2",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "distil-large-v2",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 1522,
+   "repo": "OpenVINO/distil-whisper-large-v2-fp16-ov",
+   "revision": "b20103cebc60bbbda55210d183ce73fc068741e1",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1433
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3617
+    },
+    {
+     "path": "merges.txt",
+     "size": 493864
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 238871196,
+     "sha256": "c4bac6537b4ededb8f01ac66abb60d0d0cabaf541961315f2e9b3ae33e1b8233"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 190522
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 10421
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 1273569386,
+     "sha256": "35edc023373ac075105d72120d17741c158db89991b789027b196cd71066763f"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1239268
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898931,
+     "sha256": "8ea142819244c512148eeb6f9ebf5c7302d12c5a209c24cd6afc156577d6a882"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 29696
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2190
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3931186
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282712
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-distil-large-v2-int4",
+   "name": "Distil-Whisper Large v2",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "distil-large-v2",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 450,
+   "repo": "OpenVINO/distil-whisper-large-v2-int4-ov",
+   "revision": "666e9bda616be53cf93ca9ff658fc3efd3ddc633",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1433
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3617
+    },
+    {
+     "path": "merges.txt",
+     "size": 493864
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 465
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 94540515,
+     "sha256": "05bd64676cddf1e77ef7e9f82721479c62d3c95279331371e055446cc70e213d"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 237067
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 10421
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 344910240,
+     "sha256": "044ff77c8b5b30e8f7f575c1ac031be51c82d66edbc6f7ba04190cda3579dd05"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1721330
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898931,
+     "sha256": "8ea142819244c512148eeb6f9ebf5c7302d12c5a209c24cd6afc156577d6a882"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 29696
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2190
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3931186
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282712
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-distil-large-v2-int8",
+   "name": "Distil-Whisper Large v2",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "distil-large-v2",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 775,
+   "repo": "OpenVINO/distil-whisper-large-v2-int8-ov",
+   "revision": "cd23bf3655e8ccd72cde9d182f9ffb7a285067d7",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34604
+    },
+    {
+     "path": "config.json",
+     "size": 1433
+    },
+    {
+     "path": "generation_config.json",
+     "size": 3617
+    },
+    {
+     "path": "merges.txt",
+     "size": 493864
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 465
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 119830707,
+     "sha256": "752033fa48e19dbe88e41852e2df643836628ebedfed47ed751b874d9870d41e"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 216009
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736181,
+     "sha256": "2542d1fe6c4c5d838e7b7c61b24996b94ae0cb54e64ff6dbaab2b9dd5ddd7ca0"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 10421
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 645148272,
+     "sha256": "9a93a2ff40d2ab545f76b652728c49f535afdf73ce52a5da11a223aab1c8c060"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1518628
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898931,
+     "sha256": "8ea142819244c512148eeb6f9ebf5c7302d12c5a209c24cd6afc156577d6a882"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 29696
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 356
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2190
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3931186
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282712
+    },
+    {
+     "path": "vocab.json",
+     "size": 835550
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "ov-distil-large-v3-fp16",
+   "name": "Distil-Whisper Large v3",
+   "engine": "openvino",
+   "precision": "fp16",
+   "family": "distil-large-v3",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 1523,
+   "repo": "OpenVINO/distil-whisper-large-v3-fp16-ov",
+   "revision": "147fc406c025905fa774599450c3ca98b72e5671",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1302
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4242
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 238873756,
+     "sha256": "4c11fc0c32a804cb351748873570567d4d4472a257879db8da78401e2a1f6875"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 190521
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 1273938026,
+     "sha256": "76de5b22435747d7f0d7f74b003acd23ab5c10b7e1198d36373cdf0f6975b630"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1239276
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Pleine précision, idéale pour l'iGPU Intel."
+  },
+  {
+   "id": "ov-distil-large-v3-int4",
+   "name": "Distil-Whisper Large v3",
+   "engine": "openvino",
+   "precision": "int4",
+   "family": "distil-large-v3",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 450,
+   "repo": "OpenVINO/distil-whisper-large-v3-int4-ov",
+   "revision": "954b8ce3ca0e1d668d6ec41ea2b03e8420d95158",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1302
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4242
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 465
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 94541798,
+     "sha256": "f380be8ef88c032991fc80a3492ea8a2df2e465027b2453c209c099b121a4a53"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 237067
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 345094560,
+     "sha256": "678fbeebf9856e533f2ea4515608d0dec6cb6abb0c3caf5169f03654365fb952"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1721341
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 4 bits : le plus léger, légère perte de précision."
+  },
+  {
+   "id": "ov-distil-large-v3-int8",
+   "name": "Distil-Whisper Large v3",
+   "engine": "openvino",
+   "precision": "int8",
+   "family": "distil-large-v3",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 775,
+   "repo": "OpenVINO/distil-whisper-large-v3-int8-ov",
+   "revision": "7210c37ac7fb59669a9768fe194c5fe022ddc743",
+   "files": [
+    {
+     "path": "added_tokens.json",
+     "size": 34648
+    },
+    {
+     "path": "config.json",
+     "size": 1302
+    },
+    {
+     "path": "generation_config.json",
+     "size": 4242
+    },
+    {
+     "path": "merges.txt",
+     "size": 493869
+    },
+    {
+     "path": "normalizer.json",
+     "size": 52666
+    },
+    {
+     "path": "openvino_config.json",
+     "size": 465
+    },
+    {
+     "path": "openvino_decoder_model.bin",
+     "size": 119831990,
+     "sha256": "15c407b7850fb126e8fe053dff744b9df1c312e8a3aca9818e43c7f4eab2c6d0"
+    },
+    {
+     "path": "openvino_decoder_model.xml",
+     "size": 216009
+    },
+    {
+     "path": "openvino_detokenizer.bin",
+     "size": 736198,
+     "sha256": "f2b3c47825a1089525ff65c0c8e49271e1dee69a401a04fc827ac2de5b7766e4"
+    },
+    {
+     "path": "openvino_detokenizer.xml",
+     "size": 9699
+    },
+    {
+     "path": "openvino_encoder_model.bin",
+     "size": 645332592,
+     "sha256": "fffcbf47a4cfd5a1e3f57c0569f5ef706245b798ef626db5ffea7b84166ed865"
+    },
+    {
+     "path": "openvino_encoder_model.xml",
+     "size": 1518639
+    },
+    {
+     "path": "openvino_tokenizer.bin",
+     "size": 1898973,
+     "sha256": "adfa3d9a2920d0f314121270a960ab331ec0f05838544bb8ecaaa422282a6fd4"
+    },
+    {
+     "path": "openvino_tokenizer.xml",
+     "size": 27011
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 357
+    },
+    {
+     "path": "special_tokens_map.json",
+     "size": 2186
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3930645
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282873
+    },
+    {
+     "path": "vocab.json",
+     "size": 835528
+    }
+   ],
+   "note": "Quantifié 8 bits : moitié moins lourd, précision quasi identique."
+  },
+  {
+   "id": "fw-tiny-fp16",
+   "name": "Whisper Tiny",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "tiny",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 78,
+   "repo": "Systran/faster-whisper-tiny",
+   "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2249
+    },
+    {
+     "path": "model.bin",
+     "size": 75538270,
+     "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-tiny-en-fp16",
+   "name": "Whisper Tiny (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "tiny",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 1,
+   "size_mb": 78,
+   "repo": "Systran/faster-whisper-tiny.en",
+   "revision": "0d3d19a32d3338f10357c0889762bd8d64bbdeba",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2317
+    },
+    {
+     "path": "model.bin",
+     "size": 75537502,
+     "sha256": "1a5afae06a4db91c975c9a9d78be5cc110ee4ea022ad57d55492e4550e936b2a"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2128466
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 422309
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-base-fp16",
+   "name": "Whisper Base",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "base",
+   "multilingual": true,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 148,
+   "repo": "Systran/faster-whisper-base",
+   "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2309
+    },
+    {
+     "path": "model.bin",
+     "size": 145217532,
+     "sha256": "d01c3014881c9c6f3133c182f3d2887eb6ca1c789a7538c5c007196857a0a6a9"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-base-en-fp16",
+   "name": "Whisper Base (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "base",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 148,
+   "repo": "Systran/faster-whisper-base.en",
+   "revision": "3d3d5dee26484f91867d81cb899cfcf72b96be6c",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2227
+    },
+    {
+     "path": "model.bin",
+     "size": 145216508,
+     "sha256": "2a166925539a16005f14ff328359f9b9adb9dc4fb631bb3b227526862e93e2ef"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2128466
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 422309
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-small-fp16",
+   "name": "Whisper Small",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "small",
+   "multilingual": true,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 486,
+   "repo": "Systran/faster-whisper-small",
+   "revision": "536b0662742c02347bc0e980a01041f333bce120",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2370
+    },
+    {
+     "path": "model.bin",
+     "size": 483546902,
+     "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-small-en-fp16",
+   "name": "Whisper Small (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "small",
+   "multilingual": false,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 486,
+   "repo": "Systran/faster-whisper-small.en",
+   "revision": "d1d751a5f8271d482d14ca55d9e2deeebbae577f",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2657
+    },
+    {
+     "path": "model.bin",
+     "size": 483545366,
+     "sha256": "62b2a45b05ee59acb4a5341b33ee35e041395d378d418a18acfe4c9e768ee37a"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2128466
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 422309
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-medium-fp16",
+   "name": "Whisper Medium",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "medium",
+   "multilingual": true,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 1531,
+   "repo": "Systran/faster-whisper-medium",
+   "revision": "08e178d48790749d25932bbc082711ddcfdfbc4f",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2257
+    },
+    {
+     "path": "model.bin",
+     "size": 1527906378,
+     "sha256": "9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-medium-en-fp16",
+   "name": "Whisper Medium (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "medium",
+   "multilingual": false,
+   "speed": 2,
+   "accuracy": 4,
+   "size_mb": 1530,
+   "repo": "Systran/faster-whisper-medium.en",
+   "revision": "a29b04bd15381511a9af671baec01072039215e3",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2643
+    },
+    {
+     "path": "model.bin",
+     "size": 1527904330,
+     "sha256": "11b220779aea4c6f3ce9d2549c8a95ea869ed84066864b999531ef53e594fe5b"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2128466
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 422309
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-large-v1-fp16",
+   "name": "Whisper Large v1",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "large-v1",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 4,
+   "size_mb": 3090,
+   "repo": "Systran/faster-whisper-large-v1",
+   "revision": "b07c8d4be0be90092aa01a29c975077acb8d15c9",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2352
+    },
+    {
+     "path": "model.bin",
+     "size": 3086912962,
+     "sha256": "a3cce8081a5414206ab09a80aa410ebf9965feef52adafeead13f4a83398b1d1"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-large-v2-fp16",
+   "name": "Whisper Large v2",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "large-v2",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 3090,
+   "repo": "Systran/faster-whisper-large-v2",
+   "revision": "f0fe81560cb8b68660e564f55dd99207059c092e",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2796
+    },
+    {
+     "path": "model.bin",
+     "size": 3086912962,
+     "sha256": "bf2a9746382e1aa7ffff6b3a0d137ed9edbd9670c3b87e5d35f5e85e70d0333a"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2203239
+    },
+    {
+     "path": "vocabulary.txt",
+     "size": 459861
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-large-v3-fp16",
+   "name": "Whisper Large v3",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "large-v3",
+   "multilingual": true,
+   "speed": 1,
+   "accuracy": 5,
+   "size_mb": 3091,
+   "repo": "Systran/faster-whisper-large-v3",
+   "revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2394
+    },
+    {
+     "path": "model.bin",
+     "size": 3087284237,
+     "sha256": "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 340
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2480617
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068114
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-large-v3-turbo-fp16",
+   "name": "Whisper Large v3 Turbo",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "large-v3-turbo",
+   "multilingual": true,
+   "speed": 3,
+   "accuracy": 5,
+   "size_mb": 1622,
+   "repo": "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+   "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2263
+    },
+    {
+     "path": "model.bin",
+     "size": 1617884929,
+     "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 340
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2710337
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068114
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-distil-large-v2-fp16",
+   "name": "Distil-Whisper Large v2",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "distil-large-v2",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 1516,
+   "repo": "Systran/faster-distil-whisper-large-v2",
+   "revision": "fe9b404fc56de3f7c38606ef9ba6fd83526d05e4",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2657
+    },
+    {
+     "path": "model.bin",
+     "size": 1512556667,
+     "sha256": "b415593cd109c0418d42ecb106c40ae45c8229cb4090e67db12243901e071ab3"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 339
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2481187
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068103
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-distil-large-v3-fp16",
+   "name": "Distil-Whisper Large v3",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "distil-large-v3",
+   "multilingual": false,
+   "speed": 3,
+   "accuracy": 4,
+   "size_mb": 1516,
+   "repo": "Systran/faster-distil-whisper-large-v3",
+   "revision": "c3058b475261292e64a0412df1d2681c06260fab",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2690
+    },
+    {
+     "path": "model.bin",
+     "size": 1512927867,
+     "sha256": "b79368e19b6623813609431a6e5ee309a71506701ebc49fd7820e692dec7c5f5"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 340
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2480617
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068114
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-distil-medium-en-fp16",
+   "name": "Distil-Whisper Medium (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "distil-medium",
+   "multilingual": false,
+   "speed": 4,
+   "accuracy": 3,
+   "size_mb": 792,
+   "repo": "Systran/faster-distil-whisper-medium.en",
+   "revision": "80ddfce281f77766d8943d63109199fc8145dfa5",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2574
+    },
+    {
+     "path": "model.bin",
+     "size": 788826555,
+     "sha256": "d4cb75d823dcd2647191064da76f026774c06c036908f38456165368d0e2d66a"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 339
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2405678
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 825480
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  },
+  {
+   "id": "fw-distil-small-en-fp16",
+   "name": "Distil-Whisper Small (anglais)",
+   "engine": "faster-whisper",
+   "precision": "fp16",
+   "family": "distil-small",
+   "multilingual": false,
+   "speed": 5,
+   "accuracy": 2,
+   "size_mb": 336,
+   "repo": "Systran/faster-distil-whisper-small.en",
+   "revision": "ef77d90526ccd62cde3808ee70626a01e5cf83e4",
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2812
+    },
+    {
+     "path": "model.bin",
+     "size": 332308257,
+     "sha256": "1187de3982cdcf962a2fb8f797e429fb4651b875b18fe9ce50b58b52fc9072b7"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 339
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2405466
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 825480
+    }
+   ],
+   "note": "Moteur CPU (faster-whisper), quantifié en int8 au chargement."
+  }
+ ]
+}

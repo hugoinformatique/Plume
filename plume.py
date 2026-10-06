@@ -24,6 +24,7 @@ import webview
 from sttlocal import DictationEngine, Recorder, clean_transcript, copy_text, paste_text
 from config import Config, config_dir, hotkey_to_pynput, debug_log as _debug_log
 from vocabulary import Vocabulary
+import models as model_store
 
 
 # UI 'profile' value -> (backend, device)
@@ -35,7 +36,7 @@ PROFILES = {
 }
 FAST_WHISPER_MODEL_NAMES = {"base", "small", "medium", "turbo"}
 DEFAULT_OPENVINO_MODEL = r"models\openvino\whisper-small"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 GITHUB_REPO_URL = "https://github.com/hugoinformatique/Plume"
 GITHUB_RELEASES_URL = "https://api.github.com/repos/hugoinformatique/Plume/releases/latest"
 GITHUB_RELEASES_LATEST_URL = f"{GITHUB_REPO_URL}/releases/latest"
@@ -159,6 +160,40 @@ def latest_release_info() -> dict:
         "asset_size": installer.get("size"),
         "download_url": installer.get("browser_download_url"),
     }
+
+
+def _norm_word(word: str) -> str:
+    return re.sub(r"[^\w']", "", word.lower())
+
+
+def merge_preview(previous: str, tail: str, probe: int = 3) -> str:
+    """Stitch a new live-preview snapshot onto the text already shown.
+
+    Each snapshot only covers the last few seconds of audio, so on its own the
+    bubble would show a sliding window and never accumulate. The tail starts
+    somewhere inside what is already displayed: find where its first words
+    reappear (searching from the end, punctuation and case ignored) and
+    replace everything from there. The snapshot's very first word is often a
+    word cut in half by the window, so the probe also tries from the 2nd and
+    3rd word. No anchor found means the speaker moved on by more than a
+    window: keep only the new text rather than risk duplicating a phrase.
+    """
+    old = previous.split()
+    new = tail.split()
+    if not old:
+        return " ".join(new)
+    if not new:
+        return " ".join(old)
+    old_n = [_norm_word(w) for w in old]
+    new_n = [_norm_word(w) for w in new]
+    for skip in range(0, min(3, len(new))):
+        key = new_n[skip:skip + probe]
+        if len(key) < min(probe, 2) or not all(key):
+            continue
+        for start in range(len(old_n) - len(key), -1, -1):
+            if old_n[start:start + len(key)] == key:
+                return " ".join(old[:start] + new[skip:])
+    return " ".join(new)
 
 
 def resolve_model_path(model: str) -> Path:
@@ -357,6 +392,47 @@ class PlumeApp:
         # One engine, one inference at a time: the live preview and the final
         # pass share the same warm pipeline.
         self._infer_lock = threading.Lock()
+        # Read once at startup: an admin changing the policy expects it to
+        # apply from the next launch, like any GPO.
+        self.policy = model_store.load_policy()
+        self.installer = model_store.Installer(self._on_model_job)
+        self._select_after_download: str | None = None
+
+    # ---- models -------------------------------------------------------------
+    def _apply_model(self, model_id: str) -> str | None:
+        """Make `model_id` the active model. None on success, else why not.
+
+        Only writes the config; the caller reloads the engine.
+        """
+        model = model_store.get(model_id)
+        if model is None:
+            return "Modèle inconnu."
+        if not self.policy.allows(model_id):
+            return "Modèle non autorisé par votre organisation."
+        if not model_store.is_installed(model_id):
+            return "Ce modèle n'est pas installé."
+        if model["engine"] == "openvino":
+            path = model["path"] if model.get("bundled") else str(model_store.install_path(model_id))
+            blocker = profile_blocker("ov-gpu", path)
+            if blocker:
+                return blocker
+            backend, device = PROFILES["ov-gpu"]
+        else:
+            path = str(model_store.install_path(model_id))
+            backend, device = PROFILES["fw-cpu"]
+        c = self.config
+        c.data.update({"model_id": model_id, "backend": backend, "device": device, "model": path})
+        c.save()
+        _debug_log(f"model selected: {model_id} ({backend}/{device})")
+        return None
+
+    def _on_model_job(self, job: dict) -> None:
+        self._js(self.window, f"window.plume && plume.setModelJob({json.dumps(job)})")
+        if job.get("state") == "done" and job.get("id") == self._select_after_download:
+            self._select_after_download = None
+            if self._apply_model(job["id"]) is None:
+                threading.Thread(target=self._preload, daemon=True).start()
+            self._js(self.window, "window.plume && plume.refreshModels()")
 
     # ---- engine (kept warm) -------------------------------------------------
     def _engine_params(self) -> tuple:
@@ -377,7 +453,8 @@ class PlumeApp:
                     # where the bundled model lives in a frozen build.
                     model = str(resolve_model_path(model))
                 engine = DictationEngine(model_name=model, device=device,
-                                         compute_type=compute, language=lang, backend=backend)
+                                         compute_type=compute, language=lang, backend=backend,
+                                         offline=True)
                 try:
                     engine.load()
                 except BaseException as exc:  # noqa: BLE001
@@ -386,29 +463,30 @@ class PlumeApp:
                     # it cannot know whether *this* machine actually has a
                     # usable iGPU, and that only shows up here, as a failed
                     # load. Dictation must still work on such a machine, so
-                    # degrade to the CPU engine instead of leaving the user with
-                    # an error and no way back (the engine picker is gone).
-                    if backend != "openvino":
+                    # run the *same* model on OpenVINO's CPU device: same
+                    # files, nothing to download.
+                    if backend != "openvino" or str(device).upper() == "CPU":
                         raise
                     _debug_log(f"openvino {device} unusable ({type(exc).__name__}: {exc}), "
-                               "falling back to the CPU engine")
-                    engine = self._cpu_fallback_engine(lang)
+                               "falling back to OpenVINO on CPU")
+                    engine = self._cpu_fallback_engine(model, lang)
                     key = self._engine_params()
                 self.engine = engine
                 self._engine_key = key
             return self.engine
 
-    def _cpu_fallback_engine(self, lang) -> DictationEngine:
-        """faster-whisper on CPU, persisted so the next start goes straight there."""
-        backend, device = PROFILES["fw-cpu"]
+    def _cpu_fallback_engine(self, model_path: str, lang) -> DictationEngine:
+        """The same OpenVINO model on the CPU, persisted so the next start goes
+        straight there. (1.x switched to faster-whisper "small" here, which
+        that library fetched from Hugging Face: a download nobody asked for.)"""
+        backend, device = PROFILES["ov-cpu"]
+        engine = DictationEngine(model_name=model_path, device=device,
+                                 compute_type=self.config.get("compute"), language=lang,
+                                 backend=backend, offline=True)
+        engine.load()
         c = self.config
         c.data["backend"], c.data["device"] = backend, device
-        c.data["model"] = "small"
         c.save()
-        engine = DictationEngine(model_name="small", device=device,
-                                 compute_type=c.get("compute"), language=lang,
-                                 backend=backend)
-        engine.load()
         self._set_status("Accélération iGPU indisponible sur ce PC : moteur CPU activé.", "Prêt")
         return engine
 
@@ -484,30 +562,19 @@ class PlumeApp:
         if bubble is not None:
             bubble.set_state(state, text)
 
-    def _preview_label(self, text: str, fallback: str) -> str:
-        """What the pill shows once the text has landed.
+    def _bubble_done(self, status: str, full: str = "") -> None:
+        """Closing beat of a dictation: a brief confirmation on the bubble.
 
-        With the preview on, that is the transcript itself -- the point of the
-        feature is to confirm what was just inserted without looking away from
-        the document being written. The pill grows to fit and ellipsizes from
-        the left, so the *end* of the sentence stays readable.
-        """
-        if not self.config.get("bubble_preview"):
-            return fallback
-        flat = " ".join(str(text).split())
-        return flat or fallback
-
-    def _bubble_done(self, text: str, full: str = "") -> None:
-        """Closing beat of a dictation: a brief confirmation on the pill.
-
-        The longer the text, the longer it stays up -- a 40-word paragraph
-        flashed for the same 950 ms as "Collé" is unreadable.
+        With the preview on, the final transcript replaces the live text in
+        the card -- the point is to confirm what was just inserted without
+        looking away from the document. The longer the text, the longer it
+        stays up: a 40-word paragraph flashed for 950 ms is unreadable.
         """
         if self.bubble is not None:
             try:
-                length = len(full or text)
-                ms = 950 if not full else max(950, min(2600, 700 + 26 * length))
-                self.bubble.flash_done(text, ms)
+                body = " ".join(str(full).split()) if self.config.get("bubble_preview") else ""
+                ms = 950 if not body else max(1200, min(3200, 900 + 26 * len(body)))
+                self.bubble.flash_done(status, ms, body=body or None)
             except Exception as exc:  # noqa: BLE001
                 _debug_log(f"bubble flash_done failed: {exc}")
 
@@ -662,6 +729,7 @@ class PlumeApp:
           however long the dictation runs.
         """
         time.sleep(LIVE_PREVIEW_FIRST_S)
+        shown = ""
         while self.recording:
             if not self.config.get("bubble_preview"):
                 return
@@ -677,9 +745,10 @@ class PlumeApp:
                         result = engine.transcribe_full(path, task=self._task)
                         text = " ".join(str(result.text).split())
                         if text and self.recording:
+                            shown = merge_preview(shown, text)
                             bubble = self.bubble
                             if bubble is not None:
-                                bubble.set_text(text)
+                                bubble.set_text(shown)
                 except Exception as exc:  # noqa: BLE001
                     # A preview is a nicety: log it and stop trying, never let
                     # it surface as an error over a working dictation.
@@ -751,12 +820,12 @@ class PlumeApp:
             if text and self.config.get("autopaste"):
                 paste_text(text)
                 self._set_status(f"Collé — {result.elapsed:.1f}s", "Prêt")
-                self._bubble_done(self._preview_label(text, "Collé"), text)
+                self._bubble_done("Collé", text)
                 flashed = True
             elif text:
                 copy_text(text)
                 self._set_status(f"Prêt (copié) — {result.elapsed:.1f}s", "Prêt")
-                self._bubble_done(self._preview_label(text, "Copié"), text)
+                self._bubble_done("Copié", text)
                 flashed = True
             else:
                 self._set_status("Aucun texte détecté", "Prêt")
@@ -1083,20 +1152,29 @@ class PlumeApp:
         poisoned the config. Fix it on the spot and say so.
         """
         c = self.config
-        profile = next(
-            (k for k, v in PROFILES.items() if v == (c.get("backend"), c.get("device"))),
-            "fw-cpu",
-        )
-        blocker = profile_blocker(profile, str(c.get("model") or ""))
-        if not blocker:
+        model_id = str(c.get("model_id") or model_store.BUNDLED_ID)
+        model = model_store.get(model_id)
+        problem = None
+        if model is None or not model_store.is_installed(model_id):
+            problem = "model missing"
+        elif not self.policy.allows(model_id):
+            problem = "model not allowed by policy"
+        else:
+            profile = next(
+                (k for k, v in PROFILES.items() if v == (c.get("backend"), c.get("device"))),
+                "fw-cpu",
+            )
+            problem = profile_blocker(profile, str(c.get("model") or ""))
+        if not problem:
             return
-        _debug_log(f"profile {profile} unusable at startup, falling back to fw-cpu: {blocker}")
-        backend, device = PROFILES["fw-cpu"]
-        c.data["backend"], c.data["device"] = backend, device
-        if str(c.get("model") or "").startswith("models\\openvino\\"):
-            c.data["model"] = "small"
-        c.save()
-        self._set_status("Profil NPU/iGPU indisponible : retour au moteur CPU.", "Prêt")
+        _debug_log(f"model {model_id} unusable at startup ({problem}), trying the others")
+        # The bundled model first, then anything installed -- never a download.
+        for candidate in [model_store.BUNDLED_ID] + model_store.installed_ids():
+            if candidate != model_id and self._apply_model(candidate) is None:
+                self._set_status("Modèle choisi indisponible : retour à "
+                                 f"{model_store.get(candidate)['name']}.", "Prêt")
+                return
+        self._set_status("Aucun modèle utilisable. Ouvre l'onglet Modèles.", "Erreur")
 
     def quit(self) -> None:
         for listener in (self.hotkeys, self.hotkeys_translate):
@@ -1393,6 +1471,80 @@ class Api:
         # Read back from disk rather than trusting the in-memory dict: this is
         # what makes "the setting did not persist" detectable at the source.
         return {"ok": True, "key": key, "value": value, "stored": stored}
+
+    # ---- models ---------------------------------------------------------------
+    @_api_call
+    def get_models(self):
+        app, c = self._app, self._app.config
+        installed = set(model_store.installed_ids())
+        keys = ("id", "name", "engine", "precision", "family", "multilingual",
+                "speed", "accuracy", "size_mb", "bundled", "note")
+        models = [{**{k: m.get(k) for k in keys},
+                   "installed": m["id"] in installed,
+                   "allowed": app.policy.allows(m["id"])}
+                  for m in model_store.catalog()]
+        job = app.installer.job
+        return {
+            "models": models,
+            "active": c.get("model_id"),
+            "device": c.get("device"),
+            "job": job.to_dict() if job else None,
+            "onboarding": bool(c.get("onboarding")),
+            "policy": {"allow_downloads": app.policy.allow_downloads,
+                       "managed": app.policy.managed, "source": app.policy.source,
+                       "import_dir": app.policy.import_dir},
+        }
+
+    @_api_call
+    def select_model(self, model_id):
+        error = self._app._apply_model(str(model_id))
+        if error:
+            return {"ok": False, "error": error}
+        threading.Thread(target=self._app._preload, daemon=True).start()
+        return {"ok": True, "active": model_id}
+
+    @_api_call
+    def download_model(self, model_id, select_when_done=False):
+        result = self._app.installer.start(str(model_id), self._app.policy)
+        if result.get("ok") and select_when_done:
+            self._app._select_after_download = str(model_id)
+        return result
+
+    @_api_call
+    def cancel_download(self):
+        self._app.installer.cancel()
+        self._app._select_after_download = None
+        return {"ok": True}
+
+    @_api_call
+    def delete_model(self, model_id):
+        if str(model_id) == self._app.config.get("model_id"):
+            return {"ok": False, "error": "C'est le modèle actif : choisis-en un autre d'abord."}
+        try:
+            model_store.delete(str(model_id))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": str(exc)}
+        return {"ok": True}
+
+    @_api_call
+    def import_models(self):
+        """Install models from a folder (an IT network share), offline."""
+        window = self._app.window
+        if window is None:
+            return {"ok": False, "error": "Fenêtre indisponible."}
+        folder_kind = getattr(getattr(webview, "FileDialog", None), "FOLDER", None)
+        if folder_kind is None:
+            folder_kind = getattr(webview, "FOLDER_DIALOG")
+        picked = window.create_file_dialog(folder_kind, directory=self._app.policy.import_dir or "")
+        if not picked:
+            return {"ok": False, "cancelled": True}
+        folder = picked[0] if isinstance(picked, (list, tuple)) else picked
+        return model_store.import_folder(str(folder), self._app.policy)
+
+    @_api_call
+    def finish_onboarding(self):
+        self._app.config.set("onboarding", False)
+        return {"ok": True}
 
     @_api_call
     def reset_bubble_position(self):

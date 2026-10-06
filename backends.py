@@ -103,9 +103,11 @@ class FasterWhisperBackend:
         no_speech_threshold: float = 0.6,
         log_prob_threshold: float = -1.0,
         compression_ratio_threshold: float = 2.4,
+        offline: bool = False,
         **_ignored,
     ) -> None:
         self.model_name = model_name
+        self.offline = offline
         self.device = device
         self.compute_type = compute_type
         self.language = language
@@ -140,6 +142,9 @@ class FasterWhisperBackend:
             compute_type=self.compute_type,
             cpu_threads=self.cpu_threads if self.device == "cpu" else 0,
             num_workers=self.num_workers,
+            # The app always passes a local directory; this makes sure a bare
+            # name ("small") can never turn into a silent download.
+            local_files_only=self.offline,
         )
 
     def transcribe(self, path: Path, hotwords: str | None = None,

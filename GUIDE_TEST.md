@@ -16,11 +16,11 @@ La CI construit l'installeur Windows automatiquement. Pour déclencher une relea
 
 ```bash
 # depuis le repo, sur le commit à tester
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 
-Puis, sur GitHub : onglet **Releases** → `v1.2.0` → télécharge **`Plume-Setup-1.2.0.exe`**.
+Puis, sur GitHub : onglet **Releases** → `v1.3.0` → télécharge **`Plume-Setup-1.3.0.exe`**.
 (Le build prend ~5–10 min. Tu peux suivre l'avancement dans l'onglet **Actions**.)
 
 ### Option B — Sans tag : artifact d'un build manuel
@@ -39,7 +39,7 @@ git checkout feat/plume-pluggable-backends
 .\scripts\build_windows.ps1
 ```
 
-Sorties : `dist\Plume\Plume.exe` (portable) et `dist\installer\Plume-Setup-1.2.0.exe`.
+Sorties : `dist\Plume\Plume.exe` (portable) et `dist\installer\Plume-Setup-1.3.0.exe`.
 
 ### Option D — Lancer depuis les sources (test rapide, sans installeur)
 
@@ -56,7 +56,7 @@ python plume.py
 
 ## 2. Installer et lancer
 
-1. Lance `Plume-Setup-1.2.0.exe` (installation sans droits admin, dans ton profil utilisateur).
+1. Lance `Plume-Setup-1.3.0.exe` (installation sans droits admin, dans ton profil utilisateur).
 2. Ouvre **Plume** depuis le menu Démarrer. La fenêtre est une **app native** (verre dépoli, noir & blanc), pas un navigateur.
 3. **Premier lancement** : le modèle `small` (~460 Mo) se télécharge une fois depuis Internet, puis c'est 100 % local. Le statut passe à **« Prêt à dicter »** quand le moteur est chaud.
 
@@ -148,7 +148,7 @@ renvoie l'état du pont et la liste des erreurs rencontrées.
 
 ## 5. Moteur et performances
 
-Depuis la **v1.2.0**, il n'y a plus de choix de moteur : Plume tourne sur
+Depuis la **v1.3.0**, il n'y a plus de choix de moteur : Plume tourne sur
 l'**iGPU Intel Arc via OpenVINO**, avec un modèle `whisper-small` converti en
 **FP16** embarqué dans l'installeur. Rien à installer, rien à convertir, aucun
 réglage à faire — le « Mode avancé » a été retiré de l'interface.
@@ -164,7 +164,7 @@ réglage à faire — le « Mode avancé » a été retiré de l'interface.
 
 ---
 
-## 5 bis. Nouveautés v1.2.0 à tester
+## 5 bis. Nouveautés v1.3.0 à tester
 
 1. **La bulle** — elle est maintenant en **verre clair givré** (voile blanc,
    texte sombre), plus le galet noir. Elle doit être nette : bords lisses,

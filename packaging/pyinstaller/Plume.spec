@@ -86,6 +86,9 @@ elif require_openvino:
 # Bundle the web UI.
 datas += [(os.path.join(ROOT, "ui"), "ui")]
 
+# The model catalogue (pinned revisions + SHA-256), read by models.py.
+datas += [(os.path.join(ROOT, "models_catalog.json"), ".")]
+
 png_path = os.path.join(ROOT, "assets", "plume.png")
 if os.path.exists(png_path):
     datas += [(png_path, "assets")]

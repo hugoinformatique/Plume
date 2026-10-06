@@ -86,6 +86,8 @@
     white-space:nowrap;overflow:hidden;
     display:flex;align-items:center;justify-content:center;gap:6px;transition:color .35s var(--ease),background .5s var(--ease),box-shadow .5s var(--ease)}
   .seg button svg{width:14px;height:14px;flex:none}
+  /* Cinq rubriques dans 420 px : sous ~470 px les icônes cèdent la place au texte. */
+  @media (max-width:470px){.seg button svg{display:none}.seg button{padding:9px 2px}}
   .seg button:hover{color:var(--ink-2)}
   .seg button.active{color:var(--ink);background:var(--glass);
     box-shadow:0 6px 16px -12px rgba(0,0,0,.5), inset 0 1px 1px var(--hair)}
@@ -108,6 +110,74 @@
   .panel{display:none;flex-direction:column;gap:8px;animation:enter .55s var(--ease) both;min-height:0}
   .panel.show{display:flex;flex:1;overflow:hidden}
   #tab-reglages.show,#tab-mots.show{overflow-y:auto;overflow-x:hidden;padding-right:3px;scrollbar-gutter:stable}
+  /* --- Modèles ---------------------------------------------------------------
+     Catalogue façon Handy : filtres, jauges vitesse/précision, téléchargement
+     à la demande. Même grammaire que l'historique (cartes en verre plat). */
+  #tab-modeles.show{overflow:hidden}
+  .mfilters{display:flex;gap:6px;flex:0 0 auto;align-items:center;flex-wrap:wrap}
+  .mfilters .field.histsearch{flex:1 1 120px}
+  .pills{display:flex;gap:4px;flex:0 0 auto}
+  .pill{border:1px solid var(--hair-soft);background:var(--glass-2);color:var(--muted);font-family:inherit;
+    font-size:11px;font-weight:600;padding:0 8px;height:28px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    transition:color .3s var(--ease),background .3s var(--ease),border-color .3s var(--ease)}
+  .pill:hover{color:var(--ink-2);border-color:var(--hair)}
+  .pill.on{color:var(--ink);background:var(--glass);border-color:var(--hair);box-shadow:inset 0 1px 1px var(--hair)}
+  .mnote{font-size:10.8px;line-height:1.45;color:var(--muted);padding:0 4px;flex:0 0 auto}
+  .mnote b{color:var(--ink-2);font-weight:650}
+  .mlist{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;
+    overflow-y:auto;overflow-x:hidden;padding:1px 3px 1px 1px;scrollbar-gutter:stable}
+  .mitem{display:flex;flex-direction:column;gap:7px;flex:none;padding:10px 11px;border-radius:14px;
+    background:var(--glass-2);border:1px solid var(--hair-soft);transition:border-color .35s var(--ease),background .35s var(--ease)}
+  .mitem:hover{border-color:var(--hair);background:var(--glass)}
+  .mitem.active{border-color:var(--ink);background:var(--glass)}
+  .mitem.denied{opacity:.5}
+  .mhead{display:flex;align-items:center;gap:8px;min-width:0}
+  .mname{flex:1;min-width:0;font-size:12.8px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);
+    border:1px solid var(--hair-soft);border-radius:6px;padding:1px 5px}
+  .tag.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){.tag.solid{color:#121212}}
+  .mmeta{display:flex;align-items:center;gap:12px;font-size:10.8px;color:var(--muted);flex-wrap:wrap}
+  .gauge{display:inline-flex;align-items:center;gap:5px}
+  .gauge i{display:inline-flex;gap:2px}
+  .gauge i span{width:9px;height:4px;border-radius:2px;background:var(--hair-soft)}
+  .gauge i span.f{background:var(--ink-2)}
+  .mfoot{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .mfoot .grow{flex:1;min-width:0;font-size:10.8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbtn{flex:none;height:28px;padding:0 12px;border-radius:9px;border:1px solid var(--hair-soft);background:var(--glass);
+    color:var(--ink);font-family:inherit;font-size:11.5px;font-weight:650;cursor:pointer;
+    transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .mbtn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){.mbtn.primary{color:#121212}}
+  .mbtn:hover:not(:disabled){opacity:.84}
+  .mbtn:active:not(:disabled){transform:scale(.97)}
+  .mbtn:disabled{opacity:.45;cursor:default}
+  .bar{flex:1;height:5px;border-radius:3px;background:var(--hair-soft);overflow:hidden}
+  .bar > span{display:block;height:100%;width:0;background:var(--ink);border-radius:3px;transition:width .3s linear}
+  .bar.indet > span{width:35%;animation:indet 1.1s var(--ease) infinite}
+  @keyframes indet{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+  .mbottom{display:flex;gap:8px;align-items:center;flex:0 0 auto;padding:0 2px}
+  .mbottom .mnote{flex:1;padding:0}
+
+  /* Premier lancement : choisir son modèle (comme l'accueil de Handy). */
+  .onboard{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;gap:12px;
+    padding:22px 18px 18px;overflow-y:auto;background:var(--glass-2);backdrop-filter:blur(36px) saturate(1.1)}
+  @media (prefers-color-scheme: light){.onboard{background:rgba(246,246,247,.94)}}
+  @media (prefers-color-scheme: dark){.onboard{background:rgba(20,20,22,.94)}}
+  .onboard.show{display:flex;animation:enter .55s var(--ease) both}
+  .onboard h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .onboard p.lead{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+  .obcard{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:16px;cursor:pointer;text-align:left;
+    font-family:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--hair-soft);
+    transition:border-color .3s var(--ease),transform .3s var(--ease)}
+  .obcard:hover{border-color:var(--ink)}
+  .obcard:active{transform:scale(.99)}
+  .obcard .t{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700}
+  .obcard .d{font-size:11.5px;color:var(--muted);line-height:1.45}
+  .obprog{display:none;flex-direction:column;gap:8px;padding:12px;border-radius:16px;border:1px solid var(--hair-soft);background:var(--glass)}
+  .obprog.show{display:flex}
+  .obskip{align-self:center;background:none;border:0;color:var(--muted);font-family:inherit;font-size:11.5px;
+    text-decoration:underline;cursor:pointer;padding:6px}
   @keyframes enter{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 
   /* Glass is the signature touch for the one focal gesture (the mic).
@@ -167,7 +237,10 @@
   .field.histsearch{flex:0 0 auto;position:relative;height:37px}
   .histsearch .searchico{position:absolute;left:11px;top:50%;transform:translateY(-50%);
     width:14px;height:14px;color:var(--muted);pointer-events:none}
-  .histsearch input{height:37px;padding:0 12px 0 32px;font-size:13px;border-radius:12px}
+  /* `.field.histsearch` et non `.histsearch` : `.field input`, déclaré plus
+     bas avec la même spécificité, écrasait le retrait et la loupe recouvrait
+     le texte. */
+  .field.histsearch input{height:37px;padding:0 12px 0 32px;font-size:13px;border-radius:12px}
   .histsearch input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
   .history{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px;
     overflow-y:auto;overflow-x:hidden;padding:1px 3px 1px 1px;min-width:0;width:100%;scrollbar-gutter:stable}
@@ -326,6 +399,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M8 8h7M8 12h7"/></svg>
         Mots
       </button>
+      <button data-tab="modeles">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+        Modèles
+      </button>
       <button data-tab="reglages">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.4"/><circle cx="8" cy="16" r="2.4"/></svg>
         Réglages
@@ -383,6 +460,32 @@
           <div class="chips" id="chips"></div>
           <p class="muted-note">Les mots ajoutés orientent la reconnaissance <b>et</b> corrigent les prochaines dictées. Laisse « entendu » vide pour simplement apprendre un terme.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-modeles">
+      <div class="mfilters">
+        <div class="field histsearch">
+          <svg class="searchico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          <input id="modelSearch" type="search" placeholder="Rechercher…" aria-label="Rechercher un modèle" />
+        </div>
+        <div class="pills">
+          <button class="pill on" id="modelFr" aria-pressed="true" title="Masquer les modèles anglais uniquement">Français</button>
+          <button class="pill" id="modelEngine" data-engine="" title="Moteur : tous / iGPU Intel / CPU">iGPU + CPU</button>
+        </div>
+      </div>
+      <div class="mfilters">
+        <div class="pills" id="modelView" role="tablist" aria-label="Afficher">
+          <button class="pill on" data-view="reco">Recommandés</button>
+          <button class="pill" data-view="installed">Installés</button>
+          <button class="pill" data-view="all">Tous</button>
+        </div>
+      </div>
+      <div class="mnote" id="modelPolicy" hidden></div>
+      <div class="mlist" id="modelList"></div>
+      <div class="mbottom">
+        <div class="mnote" id="modelFootnote">Rien n'est téléchargé sans ton clic. Chaque fichier est vérifié par empreinte SHA-256.</div>
+        <button class="mbtn" id="importModels" type="button">Importer…</button>
       </div>
     </section>
 
@@ -450,6 +553,21 @@
     </section>
 
   </main>
+
+  <div class="onboard" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+    <h2 id="obTitle">Bienvenue dans Plume</h2>
+    <p class="lead">Choisis le modèle de reconnaissance vocale. Tout fonctionne sur ce PC : ta voix ne le quitte jamais. Tu pourras en changer à tout moment dans l'onglet Modèles.</p>
+    <div id="obCards" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="obprog" id="obProg">
+      <div style="font-size:12.5px;font-weight:650" id="obProgTitle">Téléchargement…</div>
+      <div class="bar"><span id="obBar"></span></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="mnote" style="flex:1;padding:0" id="obProgSub"></div>
+        <button class="mbtn" id="obContinue" type="button">Continuer</button>
+      </div>
+    </div>
+    <button class="obskip" id="obSkip" type="button">Garder le modèle inclus et commencer</button>
+  </div>
 
 <script>
   // --- Liaison interface <-> moteur (pywebview) -----------------------------
@@ -774,6 +892,181 @@
   wireHotkeyCapture(hotcap, hotHint, s=>api.set_hotkey(s));
   wireHotkeyCapture(hotcapTr, null, s=>api.set_translate_hotkey(s));
 
+  // --- Modèles -----------------------------------------------------------------
+  // Recommandations : ce qui a du sens sur un portable Core Ultra (iGPU Arc),
+  // plus deux modèles CPU pour les machines sans iGPU utilisable.
+  const RECOMMENDED = ["ov-small-fp16-bundled","ov-large-v3-turbo-int8","ov-large-v3-turbo-int4",
+    "ov-medium-int8","ov-base-int8","fw-small-fp16","fw-large-v3-turbo-fp16"];
+  const ONBOARD = [
+    {id:"ov-small-fp16-bundled", title:"Équilibré", desc:"Whisper Small, inclus dans Plume. Prêt immédiatement, rapide et fiable en français."},
+    {id:"ov-large-v3-turbo-int8", title:"Le plus précis", desc:"Whisper Large v3 Turbo sur l'iGPU Intel. Meilleure reconnaissance des noms propres et du vocabulaire technique."},
+    {id:"ov-large-v3-turbo-int4", title:"Précis et léger", desc:"Le même Turbo, quantifié 4 bits : moitié moins lourd, presque aussi précis."},
+    {id:"ov-base-int8", title:"Le plus léger", desc:"Whisper Base. Pour les machines modestes ou une batterie à ménager."},
+  ];
+  const models = { list:[], active:"", job:null, policy:{}, view:"reco", fr:true, engine:"", query:"", onboarding:false };
+  const modelList=document.getElementById("modelList");
+  const fmtSize = mb => mb>=1000 ? (mb/1000).toFixed(1).replace(".",",")+" Go" : mb+" Mo";
+  const engineLabel = e => e==="openvino" ? "iGPU" : "CPU";
+  const gauge = (label,n)=> '<span class="gauge">'+label+' <i>'+[1,2,3,4,5].map(k=>'<span class="'+(k<=n?"f":"")+'"></span>').join("")+'</i></span>';
+  const modelById = id => models.list.find(m=>m.id===id);
+
+  function refreshModels(){
+    return api.get_models().then(r=>{
+      if(!r || r.__bridgeError) return;
+      models.list=r.models||[]; models.active=r.active; models.device=r.device; models.job=r.job; models.policy=r.policy||{};
+      models.onboarding=!!r.onboarding;
+      renderModels(); renderPolicy();
+      if(models.onboarding) openOnboarding();
+    });
+  }
+  function renderPolicy(){
+    const p=models.policy, el=document.getElementById("modelPolicy");
+    const parts=[];
+    if(p.managed) parts.push("<b>Géré par votre organisation.</b>");
+    if(p.allow_downloads===false) parts.push("Téléchargements désactivés : installe un modèle avec « Importer… » depuis le dossier fourni par ton service informatique.");
+    el.innerHTML=parts.join(" "); el.hidden=!parts.length;
+  }
+  function visibleModels(){
+    const q=models.query.trim().toLowerCase();
+    return models.list.filter(m=>{
+      if(models.view==="reco" && !RECOMMENDED.includes(m.id) && !m.installed) return false;
+      if(models.view==="installed" && !m.installed) return false;
+      if(models.fr && !m.multilingual) return false;
+      if(models.engine && m.engine!==models.engine) return false;
+      if(q && !(m.name+" "+m.precision+" "+engineLabel(m.engine)+" "+m.id).toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a,b)=> (b.id===models.active)-(a.id===models.active) || (b.installed-a.installed));
+  }
+  function jobLine(job){
+    if(job.state==="verifying") return "Vérification des empreintes…";
+    const pct = job.total ? Math.floor(100*job.done/job.total) : 0;
+    return pct+" % · "+fmtSize(Math.round(job.done/1e6))+" / "+fmtSize(Math.round(job.total/1e6));
+  }
+  function renderModels(){
+    const items=visibleModels();
+    modelList.innerHTML="";
+    if(!items.length){ modelList.innerHTML=emptyState(models.view==="installed" ? "Aucun modèle installé avec ces filtres." : "Aucun modèle ne correspond."); return; }
+    const p=models.policy, job=models.job;
+    items.forEach(m=>{
+      const el=document.createElement("div");
+      const active=m.id===models.active;
+      el.className="mitem"+(active?" active":"")+(m.allowed?"":" denied");
+      const tags=[engineLabel(m.engine), m.precision.toUpperCase()];
+      el.innerHTML='<div class="mhead"><div class="mname">'+esc(m.name)+'</div>'
+        +(active?'<span class="tag solid">Actif</span>':'')
+        +(m.bundled?'<span class="tag">Inclus</span>':'')
+        +tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div>'
+        +'<div class="mmeta">'+gauge("Vitesse",m.speed)+gauge("Précision",m.accuracy)
+        +'<span>'+fmtSize(m.size_mb)+' · '+(m.multilingual?"multilingue":"anglais seul")+'</span></div>'
+        +'<div class="mfoot"></div>';
+      const foot=el.querySelector(".mfoot");
+      const running = job && job.id===m.id && (job.state==="running"||job.state==="verifying");
+      const btn=(label,cls,fn,title)=>{ const b=document.createElement("button"); b.type="button";
+        b.className="mbtn"+(cls?" "+cls:""); b.textContent=label; if(title) b.title=title;
+        b.addEventListener("click",fn); foot.appendChild(b); return b; };
+      if(running){
+        foot.innerHTML='<div class="bar'+(job.state==="verifying"?" indet":"")+'"><span style="width:'+(job.total?100*job.done/job.total:0)+'%"></span></div>'
+          +'<div class="grow" style="flex:none">'+esc(jobLine(job))+'</div>';
+        btn("Annuler","",()=>api.cancel_download());
+      } else if(!m.allowed){
+        foot.innerHTML='<div class="grow">Non autorisé par votre organisation</div>';
+      } else if(m.installed){
+        const g=document.createElement("div"); g.className="grow";
+        g.textContent = active ? (m.engine==="openvino" ? "En service sur "+(models.device==="CPU"?"le processeur":"l'iGPU Intel") : "En service sur le processeur") : (m.note||"");
+        foot.appendChild(g);
+        if(!m.bundled && !active){
+          const del=btn("Supprimer","",()=>{
+            if(del.dataset.armed){ api.delete_model(m.id).then(r=>{ if(r&&r.ok===false&&!r.__bridgeError) showError(r.error); refreshModels(); }); }
+            else { del.dataset.armed="1"; del.textContent="Confirmer"; setTimeout(()=>{ delete del.dataset.armed; del.textContent="Supprimer"; },3000); }
+          });
+        }
+        if(!active) btn("Utiliser","primary",()=>api.select_model(m.id).then(r=>{
+          if(r&&r.ok===false&&!r.__bridgeError) showError(r.error); refreshModels(); }));
+      } else {
+        const g=document.createElement("div"); g.className="grow";
+        if(job && job.id===m.id && job.state==="error") g.textContent="Échec : "+job.error;
+        else if(job && job.id===m.id && job.state==="cancelled") g.textContent="Téléchargement annulé — il reprendra où il s'est arrêté.";
+        else g.textContent=m.note||"";
+        foot.appendChild(g);
+        const busy = job && (job.state==="running"||job.state==="verifying");
+        const b=btn("Télécharger · "+fmtSize(m.size_mb),"",()=>startDownload(m.id,false));
+        if(p.allow_downloads===false || busy){ b.disabled=true; b.title = busy ? "Un téléchargement est déjà en cours" : "Désactivé par votre organisation"; }
+      }
+      modelList.appendChild(el);
+    });
+  }
+  function startDownload(id, selectWhenDone){
+    return api.download_model(id, selectWhenDone).then(r=>{
+      if(r && r.ok===false){ if(!r.__bridgeError) showError(r.error); return r; }
+      models.job=r.job; renderModels(); return r;
+    });
+  }
+  function setModelJob(job){
+    models.job=job;
+    if(job.state==="done"||job.state==="error"||job.state==="cancelled") refreshModels(); else renderModels();
+    updateOnboardProgress();
+  }
+  document.getElementById("modelView").addEventListener("click", e=>{ const b=e.target.closest(".pill"); if(!b) return;
+    models.view=b.dataset.view;
+    document.querySelectorAll("#modelView .pill").forEach(x=>x.classList.toggle("on", x===b)); renderModels(); });
+  const modelFr=document.getElementById("modelFr");
+  modelFr.addEventListener("click", ()=>{ models.fr=!models.fr; modelFr.classList.toggle("on",models.fr);
+    modelFr.setAttribute("aria-pressed",models.fr); renderModels(); });
+  const modelEngine=document.getElementById("modelEngine");
+  modelEngine.addEventListener("click", ()=>{
+    const order=["","openvino","faster-whisper"], labels={"":"iGPU + CPU","openvino":"iGPU","faster-whisper":"CPU"};
+    models.engine=order[(order.indexOf(models.engine)+1)%order.length];
+    modelEngine.textContent=labels[models.engine]; modelEngine.classList.toggle("on",!!models.engine); renderModels(); });
+  document.getElementById("modelSearch").addEventListener("input", e=>{ models.query=e.target.value;
+    if(models.query && models.view==="reco"){ models.view="all";
+      document.querySelectorAll("#modelView .pill").forEach(x=>x.classList.toggle("on", x.dataset.view==="all")); }
+    renderModels(); });
+  const importBtn=document.getElementById("importModels");
+  importBtn.addEventListener("click", ()=>{ importBtn.disabled=true;
+    api.import_models().then(r=>{
+      if(r && r.ok){ window.plume.setStatus(r.imported.length+" modèle(s) importé(s)", "Prêt");
+        if(r.refused && r.refused.length) showError(r.refused.join(" ; ")); }
+      else if(r && !r.cancelled && !r.__bridgeError) showError(r.error||"Import impossible");
+      return refreshModels();
+    }).then(()=>{ importBtn.disabled=false; });
+  });
+
+  // Accueil du premier lancement.
+  const onboard=document.getElementById("onboard"), obCards=document.getElementById("obCards");
+  const obProg=document.getElementById("obProg");
+  let obWaiting=null;
+  function closeOnboarding(){ onboard.classList.remove("show"); models.onboarding=false; api.finish_onboarding(); }
+  function openOnboarding(){
+    if(onboard.classList.contains("show")) return;
+    obCards.innerHTML="";
+    ONBOARD.forEach(o=>{
+      const m=modelById(o.id); if(!m || !m.allowed) return;
+      if(!m.installed && models.policy.allow_downloads===false) return;
+      const b=document.createElement("button"); b.type="button"; b.className="obcard";
+      b.innerHTML='<div class="t">'+esc(o.title)+(m.installed?'<span class="tag">'+(m.bundled?"Inclus":"Installé")+'</span>':'<span class="tag">'+fmtSize(m.size_mb)+'</span>')+'</div>'
+        +'<div class="d">'+esc(o.desc)+'</div><div class="mmeta">'+gauge("Vitesse",m.speed)+gauge("Précision",m.accuracy)+'</div>';
+      b.addEventListener("click", ()=>{
+        if(m.installed){ api.select_model(m.id).then(()=>{ closeOnboarding(); refreshModels(); }); return; }
+        startDownload(m.id, true).then(r=>{ if(r && r.ok===false) return;
+          obWaiting=m; obCards.style.display="none"; document.getElementById("obSkip").hidden=true;
+          obProg.classList.add("show"); updateOnboardProgress(); });
+      });
+      obCards.appendChild(b);
+    });
+    onboard.classList.add("show");
+  }
+  function updateOnboardProgress(){
+    const job=models.job; if(!obWaiting || !job || job.id!==obWaiting.id) return;
+    document.getElementById("obProgTitle").textContent = job.state==="done" ? obWaiting.name+" est prêt" : "Téléchargement de "+obWaiting.name;
+    document.getElementById("obBar").style.width=(job.total?100*job.done/job.total:0)+"%";
+    document.getElementById("obProgSub").textContent = job.state==="error" ? "Échec : "+job.error
+      : job.state==="done" ? "Il sera utilisé pour ta prochaine dictée."
+      : jobLine(job)+" — tu peux déjà dicter avec le modèle inclus.";
+    document.getElementById("obContinue").textContent = job.state==="done" ? "Commencer" : "Continuer";
+  }
+  document.getElementById("obContinue").addEventListener("click", closeOnboarding);
+  document.getElementById("obSkip").addEventListener("click", ()=>{ api.select_model("ov-small-fp16-bundled"); closeOnboarding(); });
+
   window.plume = {
     setStatus:(t,mini)=>{ const el=document.getElementById("status");
       el.textContent=t; el.classList.toggle("err", mini==="Erreur");
@@ -782,10 +1075,12 @@
     setTranscript:(t)=>{ const el=document.getElementById("transcript"); el.textContent=t||"—"; el.classList.toggle("empty",!t); },
     setHistory:(items)=>{ state.history=Array.isArray(items)?items:[]; renderHistory(); },
     setUpdate,
+    setModelJob,
+    refreshModels,
   };
   renderChips();
   renderHistory();
-  loadState();
+  loadState().then(refreshModels);
 </script>
 </body>
 </html>

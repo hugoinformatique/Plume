@@ -19,7 +19,7 @@ from pathlib import Path
 APP_DIR_NAME = "Plume"
 # Bumped when an existing config.json must be actively corrected, not just
 # completed from DEFAULTS (which only fills in *missing* keys).
-SETTINGS_VERSION = 1
+SETTINGS_VERSION = 2
 _LOG_MAX_BYTES = 1_000_000
 # Saves come from several threads (UI bridge, transcription worker, tray).
 _SAVE_LOCK = threading.Lock()
@@ -33,6 +33,9 @@ DEFAULTS = {
     "model": r"models\openvino\whisper-small",
     "backend": "openvino",
     "device": "GPU",
+    # Catalogue id (models_catalog.json) of the selected model; backend/model/
+    # device above are derived from it when the user picks one.
+    "model_id": "ov-small-fp16-bundled",
     "compute": "int8",             # faster-whisper only; OpenVINO precision is set at conversion
     "cleanup": "light",
     "bubble_position": "bottom",
@@ -115,6 +118,8 @@ class Config:
     def load(cls) -> "Config":
         path = config_dir() / "config.json"
         data = dict(DEFAULTS)
+        # First launch ever: the UI opens on the model picker.
+        data["onboarding"] = not path.exists()
         if path.exists():
             try:
                 data.update(json.loads(path.read_text(encoding="utf-8")))
@@ -141,10 +146,20 @@ class Config:
         to move those installs over rather than strand them on an engine the
         product no longer ships.
         """
-        if int(self.data.get("settings_version") or 0) >= SETTINGS_VERSION:
+        version = int(self.data.get("settings_version") or 0)
+        if version >= SETTINGS_VERSION:
             return
         before = (self.data.get("backend"), self.data.get("device"), self.data.get("model"))
-        self.data.update(SHIPPING_ENGINE)
+        if version < 1:
+            self.data.update(SHIPPING_ENGINE)
+        if version < 2 and self.data.get("backend") == "faster-whisper" \
+                and not Path(str(self.data.get("model") or "")).is_absolute():
+            # 1.x fell back to faster-whisper "small" by *name*, which that
+            # library downloads from Hugging Face. 1.3 never downloads behind
+            # the user's back: go back to the bundled model (and its own CPU
+            # fallback), which needs nothing from the network.
+            self.data.update(SHIPPING_ENGINE)
+            self.data["model_id"] = DEFAULTS["model_id"]
         self.data["settings_version"] = SETTINGS_VERSION
         debug_log(f"config migrated to v{SETTINGS_VERSION}: engine {before} -> "
                   f"{(SHIPPING_ENGINE['backend'], SHIPPING_ENGINE['device'], SHIPPING_ENGINE['model'])}")

@@ -35,12 +35,12 @@ Everything — audio, transcripts, settings — stays in `%APPDATA%\Plume`.
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Code map: modules, the UI<->Python bridge, packaging, where data lives. |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | `config.json` schema, vocabulary/correction-dictionary format, hotkey format. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Dev setup, coding conventions, how to cut a release. |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | What shipped in 1.2.0 and what is being considered next. |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What shipped in 1.3.0 and what is being considered next. |
 | [CHANGELOG.md](CHANGELOG.md) | Version history. |
 
 ## Install
 
-Download `Plume-Setup-1.2.0.exe` from the releases and run it. It installs per
+Download `Plume-Setup-1.3.0.exe` from the releases and run it. It installs per
 user (no admin rights) into `%LOCALAPPDATA%\Programs\Plume` and bundles
 everything it needs, including the speech model — there is no first-run
 download and no separate runtime to install.
