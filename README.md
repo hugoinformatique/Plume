@@ -10,8 +10,10 @@ recognition runs on the machine, on the Intel Arc iGPU.
 > to get the installer, run it, and report back.
 
 - global hotkey (default `Ctrl + Espace`), press-to-toggle or push-to-talk;
-- a floating frosted-glass bubble that reacts to your voice and shows the words
-  **as you speak them**;
+- a floating frosted-glass bubble whose orb and ribbon of light react to your
+  voice, and that shows the words **as you speak them**;
+- soft spatial sound cues when listening starts and stops, and when the text
+  is pasted;
 - transcription with Whisper `small`, FP16, on the Intel Arc iGPU (OpenVINO);
 - **instant FR->EN translation** on a second shortcut (`Ctrl + Maj + Espace`),
   same model, same pass, still entirely local;

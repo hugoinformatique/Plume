@@ -20,10 +20,9 @@ class TestGlassRenderer(unittest.TestCase):
         from floating_bubble import GlassRenderer
 
         self.renderer = GlassRenderer(scale=1.0)
-        self.bars = [4.0, 8.0, 12.0, 7.0, 5.0]
 
-    def frame(self, state="listening", label="À l'écoute…", translate=False):
-        return self.renderer.frame(state, label, 1.0, 0.5, self.bars, translate)
+    def frame(self, state="listening", label="À l'écoute…", translate=False, energy=0.5):
+        return self.renderer.frame(state, label, 1.0, energy, translate)
 
     def test_frame_size_matches_window(self):
         frame = self.frame()
@@ -31,11 +30,23 @@ class TestGlassRenderer(unittest.TestCase):
         self.assertEqual(frame.mode, "RGBA")
 
     def test_corners_are_fully_transparent(self):
-        """The padding around the pill must be empty, or the window shows as a box."""
-        frame = self.frame()
-        w, h = frame.size
-        for xy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-            self.assertEqual(frame.getpixel(xy)[3], 0, f"corner {xy} is not transparent")
+        """The padding around the pill must be empty, or the window shows as
+        a box -- even with the voice halo at full strength."""
+        for energy in (0.5, 1.0):
+            frame = self.frame(energy=energy)
+            w, h = frame.size
+            for xy in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+                self.assertEqual(frame.getpixel(xy)[3], 0, f"corner {xy} is not transparent")
+
+    def test_halo_follows_the_voice(self):
+        """Silence leaves the surroundings untouched; a voice lights them."""
+        quiet = self.frame(label="", energy=0.0)
+        loud = self.frame(label="", energy=1.0)
+        x = self.renderer.pad + self.renderer.width // 2
+        y = self.renderer.pad // 2          # above the pill, inside the padding
+        self.assertGreater(loud.getpixel((x, y))[3], quiet.getpixel((x, y))[3] + 10)
+        r, g, b, _ = loud.getpixel((x, y))
+        self.assertGreater(max(r, g, b) - min(r, g, b), 40, "the halo should be coloured light")
 
     def test_body_is_translucent_not_opaque(self):
         """The whole point of the rewrite: the desktop must show through."""
@@ -58,13 +69,37 @@ class TestGlassRenderer(unittest.TestCase):
             len(partial), 2, f"hard 1-bit edge, no antialiasing: {alphas}"
         )
 
-    def test_bead_is_solid_not_a_ring(self):
-        """A translucent halo drawn straight onto the glass punched a hole
-        through it, and the bead came out as a ring. Guard against it."""
+    def test_orb_is_solid_not_a_ring(self):
+        """A translucent layer written straight onto the glass punches a hole
+        through it (the old ring-shaped bead). The orb must stay opaque."""
+        from floating_bubble import ORB_CX
+
         frame = self.frame(label="")
-        cx = self.renderer.pad + int(22 * self.renderer.scale)
+        cx = self.renderer.pad + int(ORB_CX * self.renderer.scale)
         cy = self.renderer.pad + self.renderer.height // 2
         self.assertGreater(frame.getpixel((cx, cy))[3], 240)
+
+    def test_orb_grows_with_the_voice(self):
+        from floating_bubble import ORB_CX, ORB_R
+
+        sc = self.renderer.scale
+        y = self.renderer.pad + self.renderer.height // 2
+        # Just outside the resting radius, inside the loud one.
+        x = self.renderer.pad + int((ORB_CX + ORB_R + 1.5) * sc)
+        quiet = self.renderer.frame("listening", "", 0.0, 0.0)
+        loud = self.renderer.frame("listening", "", 0.0, 1.0)
+        self.assertGreater(loud.getpixel((x, y))[3], quiet.getpixel((x, y))[3])
+
+    def test_done_draws_a_check(self):
+        """The confirmation beat: the check strokes in over the first 300 ms."""
+        early = self.renderer.frame("done", "Collé", 0.0, 0.0, since=0.0)
+        late = self.renderer.frame("done", "Collé", 0.0, 0.0, since=0.5)
+        self.assertNotEqual(early.tobytes(), late.tobytes())
+
+    def test_entrance_starts_small(self):
+        opening = self.renderer.frame("listening", "", 0.0, 0.0, intro=0.0)
+        settled = self.renderer.frame("listening", "", 0.0, 0.0, intro=1.0)
+        self.assertNotEqual(opening.tobytes(), settled.tobytes())
 
     def test_label_widens_the_bare_pill_up_to_the_card(self):
         from floating_bubble import BUBBLE_W, LABEL_W_MAX, GlassRenderer
@@ -92,8 +127,8 @@ class TestGlassRenderer(unittest.TestCase):
         """
         from PIL import Image
 
-        plain = self.renderer.frame("listening", "", 1.0, 0.0, self.bars)
-        titled = self.renderer.frame("listening", "Hxy", 1.0, 0.0, self.bars)
+        plain = self.renderer.frame("listening", "", 1.0, 0.0)
+        titled = self.renderer.frame("listening", "Hxy", 1.0, 0.0)
         diff = Image.new("RGBA", plain.size)
         for y in range(plain.size[1]):
             for x in range(plain.size[0]):
@@ -126,7 +161,15 @@ class TestCardBody(unittest.TestCase):
         from floating_bubble import GlassRenderer
 
         self.renderer = GlassRenderer(scale=1.0)
-        self.bars = [4.0, 8.0, 12.0, 7.0, 5.0]
+
+    def test_fit_width_steps_and_caps(self):
+        from floating_bubble import BUBBLE_W, LABEL_W_MAX
+
+        self.assertEqual(self.renderer.fit_width("Collé"), BUBBLE_W)
+        long = self.renderer.fit_width("Accélération iGPU indisponible sur ce PC, repli CPU")
+        self.assertEqual(long, LABEL_W_MAX)
+        self.assertGreaterEqual(self.renderer.fit_width("x", translate=True),
+                                self.renderer.fit_width("x"))
 
     def test_wrap_fits_the_card(self):
         from floating_bubble import CARD_W, BODY_PAD_X
@@ -146,7 +189,7 @@ class TestCardBody(unittest.TestCase):
         self.assertEqual(heights, sorted(set(heights)))
         self.renderer.set_size(CARD_W, heights[-1])
         lines = ["ligne un", "ligne deux", "ligne trois", "ligne quatre"]
-        frame = self.renderer.frame("listening", "À l'écoute…", 1.0, 0.5, self.bars,
+        frame = self.renderer.frame("listening", "À l'écoute…", 1.0, 0.5,
                                     lines=lines, scroll=1.0)
         self.assertEqual(frame.size, (self.renderer.canvas_w, self.renderer.canvas_h))
         w, h = frame.size
@@ -158,8 +201,8 @@ class TestCardBody(unittest.TestCase):
 
         self.renderer.set_size(CARD_W, GlassRenderer.card_height(BODY_MAX_LINES))
         lines = ["alpha beta", "gamma delta", "epsilon zeta", "eta theta"]
-        a = self.renderer.frame("listening", "", 1.0, 0.0, self.bars, lines=lines, scroll=0.0)
-        b = self.renderer.frame("listening", "", 1.0, 0.0, self.bars, lines=lines, scroll=1.0)
+        a = self.renderer.frame("listening", "", 1.0, 0.0, lines=lines, scroll=0.0)
+        b = self.renderer.frame("listening", "", 1.0, 0.0, lines=lines, scroll=1.0)
         self.assertNotEqual(a.tobytes(), b.tobytes())
 
 
@@ -224,6 +267,34 @@ class TestPremultipliedAlpha(unittest.TestCase):
         self.assertEqual(list(bgra[0, 1]), [0, 0, 0, 0])        # fully transparent
 
 
+class TestFastBlit(unittest.TestCase):
+    def test_pillow_packing_matches_numpy_premultiplication(self):
+        """The fast C path must give the bytes the numpy path gave (to 1/255)."""
+        import numpy as np
+        from floating_bubble import GlassRenderer, premultiplied_bgra
+
+        image = GlassRenderer(scale=1.0).frame("listening", "Hxy", 1.0, 0.8)
+        fast = np.frombuffer(premultiplied_bgra(image), dtype=np.uint8).astype(int)
+        arr = np.asarray(image, dtype=np.uint8)
+        a = arr[:, :, 3].astype(np.uint16)
+        rgb = (arr[:, :, :3].astype(np.uint16) * a[:, :, None] // 255).astype(np.uint8)
+        ref = np.dstack((rgb[:, :, ::-1], arr[:, :, 3])).astype(int).ravel()
+        self.assertLessEqual(int(np.abs(fast - ref).max()), 1)
+
+    def test_high_dpi_frame_fits_60fps_budget_here(self):
+        """Smoke check, not a benchmark: a 300 % card frame used to take ~56 ms."""
+        import time
+        from floating_bubble import CARD_W, GlassRenderer
+
+        r = GlassRenderer(scale=3.0)
+        r.set_size(CARD_W, GlassRenderer.card_height(3))
+        r.frame("listening", "x", 0.0, 0.7)
+        started = time.perf_counter()
+        for i in range(10):
+            r.frame("listening", "À l'écoute…", i * 0.016, 0.7, lines=["un deux", "trois"])
+        self.assertLess((time.perf_counter() - started) / 10, 0.04)
+
+
 class TestBubbleLogic(unittest.TestCase):
     def test_level_clamping(self):
         from floating_bubble import FloatingBubble
@@ -238,25 +309,71 @@ class TestBubbleLogic(unittest.TestCase):
         bubble.set_level("invalid")
         self.assertAlmostEqual(bubble._level, 0.0)
 
-    def test_targets_per_state(self):
-        from floating_bubble import FloatingBubble, BAR_COUNT, BAR_W
+    def test_energy_follows_the_voice(self):
+        """Fast attack, slow release, and nothing outside listening."""
+        from floating_bubble import FloatingBubble
 
         bubble = FloatingBubble()
-        floor = BAR_W / 2.0
-
         bubble._state, bubble._level = "listening", 1.0
-        loud = bubble._targets()
+        bubble._advance(0.0)
+        bubble._advance(0.1)
+        risen = bubble._energy
+        self.assertGreater(risen, 0.7, "attack too slow to follow syllables")
+
         bubble._level = 0.0
-        quiet = bubble._targets()
-        self.assertEqual(len(loud), BAR_COUNT)
-        self.assertGreater(max(loud), max(quiet), "bars must react to the voice")
-        self.assertTrue(all(value >= floor for value in quiet))
+        bubble._advance(0.2)
+        self.assertGreater(bubble._energy, 0.3, "release should linger, not snap")
+        self.assertLess(bubble._energy, risen)
 
-        bubble._state = "transcribing"
-        self.assertEqual(len(bubble._targets()), BAR_COUNT)
+        bubble._state, bubble._level = "transcribing", 1.0
+        for i in range(30):
+            bubble._advance(0.3 + i * 0.1)
+        self.assertLess(bubble._energy, 0.01, "only the live voice drives the orb")
 
-        bubble._state = "hidden"
-        self.assertEqual(bubble._targets(), [floor] * BAR_COUNT)
+    def test_clock_survives_a_stall(self):
+        """A frozen Tk loop must not make the animation leap."""
+        from floating_bubble import FloatingBubble
+
+        bubble = FloatingBubble()
+        bubble._advance(10.0)
+        bubble._advance(15.0)
+        self.assertLessEqual(bubble._t, 0.1 + 1e-9)
+
+    def test_fade_in_reaches_full_opacity(self):
+        from floating_bubble import FloatingBubble
+
+        bubble = FloatingBubble()
+        bubble._alpha = 0.0
+        bubble._advance(0.0)
+        for i in range(1, 10):
+            bubble._advance(i * 0.025)
+        self.assertEqual(bubble._alpha, 1.0)
+
+    def test_frame_pacing_holds_a_steady_beat(self):
+        """60 fps while frames are cheap, a slower *steady* rate when not,
+        and the render time is always taken out of the wait."""
+        from floating_bubble import FloatingBubble, FRAME_MS, FRAME_MS_SLOW
+
+        bubble = FloatingBubble()
+        self.assertEqual(bubble._frame_delay(0.004), FRAME_MS - 4)
+        for _ in range(40):
+            delay = bubble._frame_delay(0.018)
+        self.assertEqual(delay, FRAME_MS_SLOW[0] - 18)
+        for _ in range(40):
+            delay = bubble._frame_delay(0.030)
+        self.assertEqual(delay, FRAME_MS_SLOW[1] - 30)
+        self.assertGreaterEqual(bubble._frame_delay(0.2), 1)
+
+    def test_fade_out_is_timed(self):
+        from floating_bubble import FloatingBubble, FADE_OUT_S
+
+        bubble = FloatingBubble()
+        bubble._alpha, bubble._fading, bubble._fade_at = 1.0, True, 100.0
+        bubble._advance(100.0)
+        bubble._advance(100.0 + FADE_OUT_S / 2)
+        self.assertAlmostEqual(bubble._alpha, 0.5, places=2)
+        bubble._advance(100.0 + FADE_OUT_S)
+        self.assertAlmostEqual(bubble._alpha, 0.0, places=6)
 
     def test_public_api_is_safe_without_a_display(self):
         """Every entry point must be a no-op rather than an exception when the

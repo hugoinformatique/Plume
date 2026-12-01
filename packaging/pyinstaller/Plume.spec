@@ -24,6 +24,7 @@ hiddenimports = (
     + [
         "numpy",
         "pyperclip",
+        "sounds",
         "pynput",
         "sounddevice",
         "clr",

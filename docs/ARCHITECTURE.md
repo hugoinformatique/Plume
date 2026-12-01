@@ -28,10 +28,10 @@ that share the same core:
 - **`plume.py`** — the current product. A pywebview app: native Python core
   (audio, engine, global hotkey, paste, tray, autostart, self-update) plus an
   embedded web view for the UI (`ui/index.html`). The floating "listening"
-  pill is a native Tk window (`floating_bubble.py`) featuring a liquid glass &
-  water-droplet design (multi-layer optical depth, 3D droplet indicator bead,
-  voice-reactive fluid wave ripples). It runs in its own thread, never takes focus,
-  and degrades to a no-op if Tk is missing.
+  pill is a native Tk window (`floating_bubble.py`): frosted glass carrying
+  an orb of light (the state), a ribbon of light (the voice signal) and a
+  coloured halo that the pill gives off while someone speaks. It runs in its
+  own thread, never takes focus, and degrades to a no-op if Tk is missing.
 - **`dictate.py`** — bare console MVP (F9 start/stop, Esc quit), useful for
   quick engine testing without any UI.
 
@@ -45,7 +45,8 @@ that share the same core:
 | `config.py` | Persistent per-user settings (`Config`, backed by `%APPDATA%\Plume\config.json` on Windows, `~/.config/plume` elsewhere), hotkey display-string <-> pynput format conversion. |
 | `vocabulary.py` | User correction dictionary: biases recognition (`hotwords`/`initial_prompt`) and post-corrects known mis-hearings. |
 | `ui_theme.py` | Shared design tokens (colors, font) and the procedurally-drawn feather app icon (used for the tray icon and window icon; also generates `assets/plume.ico`/`.png` at build time via `scripts/make_icons.py`). |
-| `floating_bubble.py` | The shipped floating "listening" pill. `GlassRenderer` draws it with Pillow (supersampled, real per-pixel alpha) and `_LayeredWindow` pushes each frame to a Windows layered window via `UpdateLayeredWindow`, which is what makes it translucent glass with antialiased edges rather than a colour-keyed Tk canvas. Runs its own Tk loop in a daemon thread purely for windowing and events, driven from any thread through a command queue. Draggable, never takes focus, degrades to a no-op if Tk or Pillow is missing. Nothing is ever read back from the screen. |
+| `sounds.py` | The dictation sound cues (start, stop, done, empty), synthesised with numpy at the output device's own sample rate: glass partials, breath noise, binaural-style placement and a short synthetic reverb. Pure functions, cached per rate; `python sounds.py <dir>` writes them as WAV. Played by `plume.py` through `sounddevice`. |
+| `floating_bubble.py` | The shipped floating "listening" pill. `GlassRenderer` draws it: the static glass shell with Pillow (supersampled once, cached per size), the orb, ribbon and halo as per-pixel light fields with numpy at final resolution, all with real per-pixel alpha and `_LayeredWindow` pushes each frame to a Windows layered window via `UpdateLayeredWindow`, which is what makes it translucent glass with antialiased edges rather than a colour-keyed Tk canvas. Runs its own Tk loop in a daemon thread purely for windowing and events, driven from any thread through a command queue. Draggable, never takes focus, degrades to a no-op if Tk, Pillow or numpy is missing. Honours the Windows "Show animations" setting. `scripts/render_bubble_preview.py` renders it off-screen (docs image, animated loop). Nothing is ever read back from the screen. |
 
 ## UI (pywebview)
 

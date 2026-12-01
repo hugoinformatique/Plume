@@ -5,6 +5,66 @@ Versions correspond to `v*` git tags, each built and published by
 [CONTRIBUTING.md#releasing](CONTRIBUTING.md#releasing) for the release
 process.
 
+## Unreleased
+
+### Changé
+
+- **Bulle : nouvelle animation de la voix.** Le point noir et les cinq barres
+  laissent place à de la lumière. À gauche, un **orbe** de lumière mêlée
+  (cyan, bleu, violet, rose) qui grossit, ondule et tourne plus vite quand on
+  parle. À droite, une **onde** façon Siri : plusieurs crêtes colorées
+  symétriques autour d'un fil, qui blanchissent là où elles se chevauchent.
+  Autour, un **halo** coloré que la bulle émet tant que la voix arrive. En
+  transcription, une lueur fait le tour de l'orbe et une impulsion balaie
+  l'onde ; à « Collé », l'orbe s'épanouit et une coche s'y trace. La bulle
+  apparaît en fondu, l'orbe s'ouvre avec un léger rebond.
+- **L'orbe est une sphère éclairée.** Normale de surface, lumière principale
+  en haut à gauche, reflet spéculaire net et lustre large, reflet de Fresnel
+  chromatique sur les bords (cyan en haut, rose en bas), caustique sur la
+  face opposée. Les quatre lobes de couleur tournent sur des orbites
+  inclinées et passent devant et derrière : ceux de devant sont plus grands
+  et plus lumineux.
+- **60 images par seconde.** La boucle d'animation vise 16 ms par image,
+  retranche le temps de rendu de l'attente, et demande à Windows une
+  résolution de minuterie de 1 ms tant que la bulle est visible (rendue dès
+  qu'elle se cache) : sans elle, une minuterie de 16 ms tombe au hasard sur
+  15,6 ou 31,2 ms, d'où des à-coups. Si le rendu devient trop lent, la
+  cadence descend à 40 puis 30 images/s fixes plutôt que d'alterner.
+- **Rendu net à toutes les échelles d'affichage** : orbe, onde et halo sont
+  calculés pixel par pixel avec numpy à la résolution finale. Le halo, flou
+  par nature, est calculé à un pixel logique puis agrandi ; la coque de verre
+  est mise en cache déjà réduite ; la prémultiplication pour Windows passe
+  par Pillow (C) au lieu de numpy. Mesuré hors écran sous Linux, carte de
+  texte comprise : 3,1 ms à 100 %, 8,4 ms à 200 %, 13,6 ms à 300 % (contre
+  6,3, 22,5 et 56,4 ms avant ces optimisations).
+- **Sons de dictée refaits.** Les bips sinusoïdaux laissent place à des sons
+  synthétisés à la fréquence de la carte son (`sounds.py`) : notes de verre
+  désaccordées avec un léger glissando d'attaque, souffle qui s'inspire au
+  début et s'expire à la fin, réverbération stéréo courte, placement
+  binaural (différences de temps et de niveau entre les oreilles, ombre de
+  la tête) avec mouvement : le début arrive de la gauche, la fin s'éloigne
+  vers la droite. Deux nouveaux sons : **collé/copié** (une goutte puis une
+  paire cristalline) et **rien entendu** (deux notes feutrées
+  descendantes). Lecture non bloquante : un son coupe la traîne du
+  précédent au lieu de l'attendre. Sons précalculés au démarrage. Réglage
+  existant `sound_feedback` inchangé.
+- **Horloge d'animation indépendante de la cadence** : une boucle Tk ralentie
+  ralentit l'image, pas l'animation, et un blocage ne la fait pas sauter.
+  L'énergie de la voix monte vite et redescend lentement. Fondus d'entrée
+  (140 ms) et de sortie (220 ms) pilotés par le temps, rendus par la même
+  boucle (le fondu de sortie redessinait auparavant en parallèle).
+- Le réglage Windows « Effets d'animation » désactivé calme le mouvement et
+  supprime l'entrée animée.
+
+### Ajouté
+
+- `scripts/render_bubble_preview.py` : rendu hors écran de la bulle sur fond
+  clair et sombre (`docs/bubble.png`) et boucle animée (`--gif`).
+- `python sounds.py <dossier>` écrit les quatre sons en WAV pour les écouter.
+- Tests : `scripts/test_sounds_unit.py` (format, marge, absence de clic,
+  spatialisation, compatibilité mono) et, pour la bulle, cadence, fondu de
+  sortie et équivalence de la prémultiplication rapide.
+
 ## v1.3.0
 
 Inspirée de Handy (dictée locale sur Mac) : choisir son modèle, et une bulle

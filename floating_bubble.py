@@ -37,6 +37,7 @@ import math
 import queue
 import sys
 import threading
+import time
 
 from config import debug_log
 
@@ -81,16 +82,29 @@ BODY_TOP = 2             # gap between the header row and the first line
 BODY_BOTTOM = 12         # room under the last line
 SCROLL_EASE = 0.22
 
-BAR_COUNT = 5
-BAR_W = 3.5
-BAR_GAP = 8.0
-BAR_MAX = 13.0
+# The voice, made visible: an orb of light on the left (the state), a ribbon
+# of light on the right (the signal), and a halo that the pill gives off while
+# someone is speaking. All three are computed per pixel with numpy at final
+# resolution -- soft light needs no supersampling, and a field is cheaper and
+# smoother than stacking blurred Pillow shapes.
+ORB_CX = 24.0            # orb centre, from the pill's left edge
+ORB_R = 10.5             # resting radius
+ORB_R_GAIN = 3.0         # extra radius at full voice
+TEXT_X = 46.0            # label starts here, clear of the orb's glow
+WAVE_W = 50.0            # ribbon width, right-aligned
+WAVE_INSET = 12.0        # ribbon distance from the pill's right edge
+WAVE_H = 13.0            # ribbon half-height at full voice
+HALO_SPREAD = 5.0        # halo falloff outside the pill
 
-SS = 2                   # supersampling factor: everything is drawn at SSx
-FRAME_MS = 25            # ~40 fps; each frame is a full re-render + blit
+SS = 2                   # supersampling factor for the static glass shell
+FRAME_MS = 16            # 60 fps target; each frame is a full re-render + blit
+FRAME_MS_SLOW = (25, 33) # steady fallbacks when a frame costs too much
+FADE_OUT_S = 0.22
 PUMP_MS = 25             # cross-thread command poll
-EASE_UP = 0.26           # viscous crest rise
-EASE_DOWN = 0.14         # buoyant descent
+ATTACK = 16.0            # voice energy rises fast (1/s)...
+RELEASE = 4.5            # ...and settles slowly, like a breath out
+INTRO_S = 0.32           # entrance: the orb blooms open
+FADE_IN_S = 0.14
 
 
 # --- Palette: frosted glass, achromatic, real per-pixel alpha ----------------
@@ -116,11 +130,14 @@ TEXT_SPIN = INK + (150,)
 TEXT_DONE = INK + (238,)
 TEXT_PREVIEW = INK + (205,)
 
-BEAD_CORE = INK + (235,)              # on light glass the indicator must be dark
-BEAD_HALO = INK + (30,)
-BEAD_SPEC = (255, 255, 255, 190)
-BAR_LIVE = INK + (215,)
-BAR_DIM = INK + (60,)
+# Aurora: the only colour in the bubble, and it is light, not paint. Four
+# hues that blend into each other inside the orb, run along the ribbon and
+# tint the halo. Cool to warm, so overlaps read as white-hot rather than mud.
+AURA_CYAN = (0.22, 0.81, 1.00)
+AURA_BLUE = (0.19, 0.43, 1.00)
+AURA_VIOLET = (0.57, 0.35, 1.00)
+AURA_PINK = (1.00, 0.38, 0.69)
+AURA = (AURA_CYAN, AURA_BLUE, AURA_VIOLET, AURA_PINK)
 
 _STATES = ("listening", "transcribing", "preview", "done")
 
@@ -128,6 +145,77 @@ _STATES = ("listening", "transcribing", "preview", "done")
 def _lerp_rgba(a, b, t: float):
     t = max(0.0, min(1.0, t))
     return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+
+
+def _reduced_motion() -> bool:
+    """Windows "Show animations" turned off (SPI_GETCLIENTAREAANIMATION)."""
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+
+        on = ctypes.c_int(1)
+        ok = ctypes.windll.user32.SystemParametersInfoW(  # type: ignore[attr-defined]
+            0x1042, 0, ctypes.byref(on), 0
+        )
+        return bool(ok) and not on.value
+    except Exception:
+        return False
+
+
+# --- Light fields (numpy, premultiplied float RGBA) --------------------------
+class _Light:
+    """A premultiplied float canvas that only knows how to lay light over itself."""
+
+    def __init__(self, np, h: int, w: int) -> None:
+        self.np = np
+        self.rgb = np.zeros((h, w, 3), dtype=np.float32)
+        self.a = np.zeros((h, w), dtype=np.float32)
+
+    def over(self, colour, alpha) -> None:
+        """Source-over. `colour` is (3,) or (h, w, 3) straight RGB in 0..1."""
+        np = self.np
+        alpha = np.clip(alpha, 0.0, 1.0).astype(np.float32)
+        colour = np.asarray(colour, dtype=np.float32)
+        keep = 1.0 - alpha
+        self.rgb *= keep[..., None]
+        self.rgb += colour * alpha[..., None]
+        self.a = alpha + self.a * keep
+
+    def image(self):
+        """Straight-alpha RGBA PIL image."""
+        from PIL import Image
+
+        np = self.np
+        a = np.clip(self.a, 0.0, 1.0)
+        rgb = self.rgb / np.maximum(a, 1e-4)[..., None]
+        out = np.empty(a.shape + (4,), dtype=np.uint8)
+        out[..., :3] = np.clip(rgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
+        out[..., 3] = (a * 255.0 + 0.5).astype(np.uint8)
+        return Image.fromarray(out, "RGBA")
+
+
+def _aurora_at(np, u):
+    """Cyclic blend through the aurora hues; `u` in turns (any real)."""
+    pal = np.asarray(AURA, dtype=np.float32)
+    pos = (np.asarray(u, dtype=np.float32) % 1.0) * len(AURA)
+    i = np.floor(pos).astype(np.int32) % len(AURA)
+    f = pos - np.floor(pos)
+    f = f * f * (3.0 - 2.0 * f)
+    return pal[i] * (1.0 - f[..., None]) + pal[(i + 1) % len(AURA)] * f[..., None]
+
+
+def _seg_dist(np, px, py, ax, ay, bx, by):
+    """Distance from points to the segment AB."""
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((px - ax) * vx + (py - ay) * vy) / max(vx * vx + vy * vy, 1e-6), 0.0, 1.0)
+    return np.hypot(px - ax - t * vx, py - ay - t * vy)
+
+
+def _ease_out_back(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    c = 1.4
+    return 1.0 + (c + 1.0) * (x - 1.0) ** 3 + c * (x - 1.0) ** 2
 
 
 def _work_area(fallback_w: int, fallback_h: int) -> tuple[int, int, int, int]:
@@ -213,6 +301,14 @@ class GlassRenderer:
         # A card is not a droplet: past one row, fully rounded ends would turn
         # the shape into a lozenge.
         self.radius = int(round(min(RADIUS, 18 if logical_height > BUBBLE_H else RADIUS) * self.scale))
+
+    def fit_width(self, label: str, translate: bool = False) -> int:
+        """Logical width of the bare pill for `label`, in 48-px steps so a
+        label that changes by a letter does not make the pill twitch."""
+        badge = 38 if translate else 0
+        needed = TEXT_X + badge + self.text_width(label) + 8 + WAVE_W + WAVE_INSET
+        step = 48
+        return int(max(BUBBLE_W, min(LABEL_W_MAX, math.ceil(needed / step) * step)))
 
     @staticmethod
     def card_height(lines: int) -> int:
@@ -369,109 +465,59 @@ class GlassRenderer:
         body.alpha_composite(lip)
 
         img.alpha_composite(body)
+        # Cached at final size: the shell never changes between frames, so
+        # downscaling it once is enough (it used to be resampled every frame).
+        img = img.resize((self.canvas_w, self.canvas_h), Image.LANCZOS)
         self._shell_cache[key] = img
         return img.copy()
 
     # -- one animation frame ----------------------------------------------
-    def frame(self, state: str, label: str, phase: float, level: float,
-              bar_vals: list[float], translate: bool = False,
-              lines: list[str] | None = None, scroll: float = 0.0) -> "object":
+    def frame(self, state: str, label: str, t: float, energy: float,
+              translate: bool = False, lines: list[str] | None = None,
+              scroll: float = 0.0, since: float = 10.0, intro: float = 1.0,
+              calm: bool = False) -> "object":
         """Full RGBA frame at final resolution.
 
-        `lines` is the wrapped body text, `scroll` how many lines have slid
-        off the top (fractional while a new line is sliding in).
+        `t` is the animation clock in seconds, `energy` the smoothed voice
+        level (0..1), `since` the seconds spent in `state` (drives the closing
+        beat), `intro` the entrance progress (0..1), and `calm` the reduced-
+        motion setting. `lines` is the wrapped body text, `scroll` how many
+        lines have slid off the top.
         """
-        from PIL import Image, ImageDraw
+        import numpy as np
+        from PIL import ImageDraw
 
-        s = SS
-        img = self.shell()
-        # Every dynamic element lands on this layer, composited once at the
-        # end -- see _layer() for why they cannot be drawn onto the glass.
-        overlay, draw = self._layer(img.size)
-        pad = self.pad * s
-        # Bead, label and bars live on the header row, whatever the height.
-        cy = pad + (BUBBLE_H * self.scale * s) / 2.0
-
-        # Bead: the state indicator, a lit droplet of glass.
-        bead_cx = pad + 22 * self.scale * s
-        if state == "transcribing":
-            orbit = 2.0 * self.scale * s
-            bx = bead_cx + orbit * math.cos(phase * 1.8)
-            by = cy + orbit * math.sin(phase * 1.8)
-            core_r = 3.2 * self.scale * s
-            halo_r = core_r + 2.8 * self.scale * s
-        elif state in ("done", "preview"):
-            bx, by = bead_cx, cy
-            core_r = 4.2 * self.scale * s
-            halo_r = 7.0 * self.scale * s
+        energy = max(0.0, min(1.0, float(energy)))
+        halo = self._halo(np, state, t, energy, since, intro)
+        if halo is not None:
+            img = halo
+            img.alpha_composite(self.shell())
         else:
-            bx, by = bead_cx, cy
-            breath = 0.5 + 0.5 * math.sin(phase * 1.4)
-            core_r = (3.5 + 1.0 * breath + level * 1.2) * self.scale * s
-            halo_r = core_r + (2.5 + level * 3.0) * self.scale * s
+            img = self.shell()
 
-        draw.ellipse((bx - halo_r, by - halo_r, bx + halo_r, by + halo_r), fill=BEAD_HALO)
-        draw.ellipse((bx - core_r, by - core_r, bx + core_r, by + core_r), fill=BEAD_CORE)
-        # A small, soft catchlight near the top-left edge. Bigger or brighter
-        # and the dark bead starts reading as an eye rather than a droplet.
-        spec_r = core_r * 0.20
-        sx, sy = bx - core_r * 0.38, by - core_r * 0.42
-        draw.ellipse((sx - spec_r, sy - spec_r, sx + spec_r, sy + spec_r), fill=BEAD_SPEC)
+        orb, orb_xy = self._orb(np, state, t, energy, since, intro, calm)
+        img.alpha_composite(orb, orb_xy)
+        wave, wave_xy = self._wave(np, state, t, energy, since, intro, calm)
+        img.alpha_composite(wave, wave_xy)
 
-        # Wave bars, right-aligned inside the pill.
-        right = pad + self.width * s
-        total = (BAR_COUNT - 1) * BAR_GAP * self.scale * s
-        base_x = right - 16 * self.scale * s - total
-        head = (phase * 0.75) % (BAR_COUNT + 2) - 1
-        bar_w = BAR_W * self.scale * s
-        for i in range(BAR_COUNT):
-            bx_i = base_x + i * BAR_GAP * self.scale * s
-            half_h = max(bar_w / 2.0, bar_vals[i] * self.scale * s)
-            if state == "transcribing":
-                crest = max(0.0, 1.0 - abs(i - head) / 1.5)
-                colour = _lerp_rgba(BAR_DIM, BAR_LIVE, crest)
-            elif state == "preview":
-                colour = BAR_DIM
-            else:
-                colour = BAR_LIVE
-            self._rounded(
-                draw,
-                (bx_i - bar_w / 2, cy - half_h, bx_i + bar_w / 2, cy + half_h),
-                bar_w / 2, colour,
-            )
-
-        img.alpha_composite(overlay)
-        img = img.resize((self.canvas_w, self.canvas_h), Image.LANCZOS)
-
-        # Text goes on *after* the downscale, at native resolution.
-        #
-        # Drawing it on the supersampled layer was wrong twice over: the font
-        # is built at its final pixel size, so on a 2x canvas it came out at
-        # half the intended size, and downsampling a rasterised glyph destroys
-        # the hinting FreeType applied to it. Between the two, the label read
-        # as small and mushy -- which is what "still pixelated" was pointing at.
-        # Shapes need the supersampling (ImageDraw has no antialiasing); text
-        # does not (FreeType antialiases it natively).
+        # Text is drawn at native resolution: FreeType antialiases and hints
+        # it properly there, and a resampled glyph turns mushy.
         draw = ImageDraw.Draw(img)
-        pad_f = self.pad
-        cy_f = pad_f + BUBBLE_H * self.scale / 2.0
-        bars_left = (base_x / s)
+        sc = self.scale
+        cy_f = self.pad + BUBBLE_H * sc / 2.0
+        text_x = self.pad + TEXT_X * sc
+        text_edge = self.pad + self.width - (WAVE_INSET + WAVE_W + 8) * sc
 
-        text_x = pad_f + 38 * self.scale
-        bars_edge = bars_left - 8 * self.scale
-
-        # Translation badge, inline before the label. It used to sit in the
-        # top-right corner, where it collided with the wave bars; here it reads
-        # as a prefix to the state and nothing else has to move.
+        # Translation badge, inline before the label.
         if translate:
             badge_font = self.font(8.5)
             badge = "FR→EN"
             draw.text((text_x, cy_f), badge, font=badge_font, fill=INK + (120,), anchor="lm")
             try:
                 box = draw.textbbox((0, 0), badge, font=badge_font)
-                text_x += (box[2] - box[0]) + 7 * self.scale
+                text_x += (box[2] - box[0]) + 7 * sc
             except Exception:
-                text_x += 30 * self.scale
+                text_x += 30 * sc
 
         if label:
             colour = {
@@ -479,12 +525,288 @@ class GlassRenderer:
                 "preview": TEXT_PREVIEW, "done": TEXT_DONE,
             }.get(state, TEXT_LIVE)
             font = self.font(12.5)
-            draw.text((text_x, cy_f), self._fit(label, font, bars_edge - text_x),
+            draw.text((text_x, cy_f), self._fit(label, font, text_edge - text_x),
                       font=font, fill=colour, anchor="lm")
 
         if lines:
             self._draw_body(img, lines, scroll)
         return img
+
+    # -- the orb: state ---------------------------------------------------
+    def _orb(self, np, state, t, energy, since, intro, calm):
+        """A sphere of mixed light. It swells and wobbles with the voice,
+        spins a light around its rim while transcribing, and blooms with a
+        check when the text has been pasted."""
+        sc = self.scale
+        cx = self.pad + ORB_CX * sc
+        cy = self.pad + BUBBLE_H * sc / 2.0
+        motion = 0.3 if calm else 1.0
+
+        bloom = 0.0
+        if state == "done":
+            # One soft swell, then rest: the confirmation beat.
+            x = min(1.0, since / 0.55)
+            bloom = math.sin(math.pi * x) * (1.0 - 0.35 * x)
+            radius, wobble, spin = ORB_R * (1.0 + 0.18 * bloom), 0.10, 0.5
+        elif state == "transcribing":
+            radius, wobble, spin = ORB_R * 0.88, 0.14, 2.6
+        else:
+            gain = 0.7 if state == "preview" else 1.0
+            breath = 0.5 + 0.5 * math.sin(t * 1.5)
+            radius = ORB_R + 0.45 * breath + ORB_R_GAIN * energy * gain
+            wobble, spin = 0.20 + 0.60 * energy * gain, 0.8 + 1.8 * energy
+        radius *= 0.55 + 0.45 * _ease_out_back(intro)
+        R = radius * sc
+        wobble *= motion
+
+        reach = R * (1.0 + 0.2) + (3.0 + 6.0 * energy + 5.0 * bloom) * sc
+        x0, y0 = int(math.floor(cx - reach)), int(math.floor(cy - reach))
+        x1, y1 = int(math.ceil(cx + reach)), int(math.ceil(cy + reach))
+        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        dx, dy = xs + 0.5 - cx, ys + 0.5 - cy
+        r = np.hypot(dx, dy)
+        th = np.arctan2(dy, dx)
+
+        ts = t * motion
+        rd = R * (1.0 + wobble * (0.055 * np.sin(3 * th + 1.9 * ts)
+                                  + 0.040 * np.sin(5 * th - 2.6 * ts)
+                                  + 0.030 * np.sin(2 * th + 1.1 * ts + 1.0)))
+        inside = np.clip(rd - r + 0.5, 0.0, 1.0)
+
+        # Surface normal of the (wobbling) sphere; +z faces the viewer.
+        q = np.clip(r / np.maximum(rd, 1e-3), 0.0, 0.999)
+        nz = np.sqrt(1.0 - q * q)
+        inv = q / np.maximum(r, 1e-3)
+        nx, ny = dx * inv, dy * inv
+
+        # Four lobes of coloured light orbiting *inside* the glass, each on
+        # its own tilted circle, so they pass in front and behind. Front ones
+        # read bigger and brighter: that parallax is what makes it a volume
+        # rather than a disc.
+        acc = np.zeros(dx.shape + (3,), dtype=np.float32)
+        wsum = np.full(dx.shape, 1e-4, dtype=np.float32)
+        tilts = (0.35, 1.05, -0.65, 1.45)
+        for k, colour in enumerate(AURA):
+            a = ts * spin * (1.0 + 0.23 * k) * (1 if k % 2 == 0 else -1) + k * math.pi / 2
+            x3 = math.cos(a)
+            y3 = math.sin(a) * math.cos(tilts[k])
+            z3 = math.sin(a) * math.sin(tilts[k])
+            front = 0.5 + 0.5 * z3
+            px, py = 0.50 * R * x3, 0.50 * R * y3
+            sig2 = 2.0 * ((0.46 + 0.24 * front) * R) ** 2
+            w = np.exp(-((dx - px) ** 2 + (dy - py) ** 2) / sig2) * (0.30 + 0.70 * front)
+            acc += w[..., None] * np.asarray(colour, dtype=np.float32)
+            wsum += w
+        hue = acc / wsum[..., None]
+
+        # One key light, up and to the left, in front.
+        lx, ly, lz = -0.42, -0.58, 0.70
+        ndl = np.clip(nx * lx + ny * ly + nz * lz, 0.0, 1.0)
+        col = hue * (0.70 + 0.36 * ndl)[..., None]
+
+        # Emissive core: the light lives inside the glass.
+        core = np.exp(-((dx + 0.10 * R) ** 2 + (dy + 0.14 * R) ** 2) / (2 * (0.42 * R) ** 2))
+        glow_in = (0.08 + core * (0.22 + 0.16 * energy + 0.3 * bloom))[..., None]
+        col = col * (1.0 - glow_in) + glow_in
+
+        # Caustic: the key light focused through the sphere onto its far side.
+        caustic = np.exp(-((dx - 0.20 * R) ** 2 + (dy - 0.50 * R) ** 2) / (2 * (0.26 * R) ** 2))
+        caustic = (caustic * (0.32 + 0.18 * energy) * inside)[..., None]
+        col = col * (1.0 - caustic) + (hue * 0.35 + 0.65) * caustic
+
+        # Fresnel: glancing edges reflect more, which is what reads as glass.
+        # The reflection is chromatic, cyan where the light falls, pink below.
+        fres = (1.0 - nz) ** 2.4
+        if state == "transcribing":
+            # A comet of light running round the rim -- the rim only.
+            sweep = np.maximum(0.0, np.cos(th - 4.4 * ts)) ** 6
+            fres = fres * (0.35 + 1.6 * sweep)
+        fringe = np.clip((dy / max(R, 1e-3) + 1.0) / 2.0, 0.0, 1.0)[..., None]
+        rim_col = (np.asarray(AURA_CYAN, np.float32) * (1 - fringe)
+                   + np.asarray(AURA_PINK, np.float32) * fringe) * 0.75 + 0.25
+        fres = np.clip(fres * 0.62, 0.0, 1.0)[..., None]
+        col = col * (1.0 - fres) + rim_col * fres
+
+        # Specular: a tight highlight plus a broad sheen (Blinn-Phong), and a
+        # faint second reflection low on the right, from the room.
+        hx, hy, hz = -0.22, -0.31, 0.92
+        ndh = np.clip(nx * hx + ny * hy + nz * hz, 0.0, 1.0)
+        spec = 0.85 * ndh ** 70 + 0.10 * ndh ** 10
+        ndh2 = np.clip(nx * 0.38 + ny * 0.42 + nz * 0.82, 0.0, 1.0)
+        spec = spec + 0.22 * ndh2 ** 90
+        spec = np.clip(spec, 0.0, 1.0)[..., None]
+        col = np.clip(col * (1.0 - spec) + spec, 0.0, 1.0)
+
+        # Outer bloom, coloured by the lobes nearest the edge.
+        out = np.maximum(r - rd, 0.0)
+        spread = (2.2 + 4.5 * energy + 4.0 * bloom) * sc
+        glow = np.exp(-(out / spread) ** 2) * (0.20 + 0.45 * energy + 0.35 * bloom) * (1.0 - inside)
+
+        light = _Light(np, *dx.shape)
+        light.over(hue, glow)
+        light.over(col, inside * 0.97)
+
+        if state == "done":
+            # The check draws itself, stroke by stroke.
+            p = min(1.0, max(0.0, (since - 0.06) / 0.26))
+            pts = [(-0.36, 0.02), (-0.10, 0.28), (0.40, -0.26)]
+            pts = [(cx + R * a, cy + R * b) for a, b in pts]
+            l1 = math.dist(pts[0], pts[1])
+            l2 = math.dist(pts[1], pts[2])
+            reveal = p * (l1 + l2)
+            px, py = xs + 0.5, ys + 0.5
+            dist = np.full(dx.shape, 1e3, dtype=np.float32)
+            if reveal > 0:
+                f = min(1.0, reveal / l1)
+                ex = pts[0][0] + (pts[1][0] - pts[0][0]) * f
+                ey = pts[0][1] + (pts[1][1] - pts[0][1]) * f
+                dist = np.minimum(dist, _seg_dist(np, px, py, pts[0][0], pts[0][1], ex, ey))
+            if reveal > l1:
+                f = min(1.0, (reveal - l1) / l2)
+                ex = pts[1][0] + (pts[2][0] - pts[1][0]) * f
+                ey = pts[1][1] + (pts[2][1] - pts[1][1]) * f
+                dist = np.minimum(dist, _seg_dist(np, px, py, pts[1][0], pts[1][1], ex, ey))
+            half = max(0.9 * sc, 0.11 * R)
+            stroke = np.clip(half - dist + 0.5, 0.0, 1.0) * inside
+            light.over((1.0, 1.0, 1.0), stroke * 0.96)
+
+        return light.image(), (x0, y0)
+
+    # -- the ribbon: signal -----------------------------------------------
+    def _wave(self, np, state, t, energy, since, intro, calm):
+        """Lobes of coloured light along a hairline, mirrored about it.
+        They swell with the voice; where they overlap the light runs white."""
+        sc = self.scale
+        right = self.pad + self.width - WAVE_INSET * sc
+        w = WAVE_W * sc
+        cx = right - w / 2.0
+        cy = self.pad + BUBBLE_H * sc / 2.0
+        hmax = WAVE_H * sc
+        motion = 0.35 if calm else 1.0
+        ts = t * motion
+
+        x0, x1 = int(math.floor(right - w)), int(math.ceil(right))
+        y0, y1 = int(math.floor(cy - hmax - 4 * sc)), int(math.ceil(cy + hmax + 4 * sc))
+        ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        u = (xs + 0.5 - cx) / (w / 2.0)
+        ady = np.abs(ys + 0.5 - cy)
+        env = np.clip(1.0 - u * u, 0.0, 1.0) ** 1.6
+
+        fade = 1.0
+        if state == "done":
+            fade = math.exp(-since * 3.2)
+        fade *= min(1.0, intro * 1.6)
+
+        light = _Light(np, *u.shape)
+        # The hairline the voice rises from.
+        line = np.clip(0.55 * sc + 0.5 - ady, 0.0, 1.0) * env ** 0.5 * 0.42 * fade
+        light.over(_aurora_at(np, u * 0.35 + 0.5 + ts * 0.05), line)
+
+        lobes = []
+        for k, colour in enumerate(AURA):
+            if state == "transcribing":
+                # A pulse of light scanning left to right: working, not hearing.
+                c = ((ts * 0.85 + k * 0.10) % 2.8) - 1.4
+                amp, sig = 0.30 * (1.0 - 0.15 * k), 0.22
+            elif state == "done":
+                c = 0.45 * math.sin(ts * 0.7 + k * 1.6)
+                amp, sig = (0.10 + 0.25 * energy) * fade, 0.34
+            else:
+                gain = 0.7 if state == "preview" else 1.0
+                # Each lobe has its own home along the ribbon and its own
+                # breathing, so a loud voice reads as several crests rather
+                # than one lozenge.
+                swing = 0.5 + 0.5 * math.sin(ts * (2.1 + 0.53 * k) + k * 1.7)
+                home = (-0.45, 0.30, -0.10, 0.52)[k]
+                c = home + 0.22 * math.sin(ts * (0.6 + 0.19 * k) + k * 2.1)
+                amp = min(1.0, 0.09 + 0.05 * math.sin(ts * 1.2 + k)
+                          + 1.2 * energy * gain * (0.35 + 0.65 * swing))
+                sig = 0.20 + 0.03 * k
+            h = hmax * amp * np.exp(-((u - c) ** 2) / (2 * sig * sig)) * env
+            lobes.append((colour, h))
+
+        # Glow first, then the bodies, summed so overlaps brighten.
+        acc = np.zeros(u.shape + (3,), dtype=np.float32)
+        asum = np.zeros(u.shape, dtype=np.float32)
+        for colour, h in lobes:
+            body = np.clip((h - ady) / (0.9 * sc) + 0.5, 0.0, 1.0)
+            depth = np.clip(1.0 - ady / np.maximum(h, 1e-3), 0.0, 1.0)
+            a = body * (0.34 + 0.40 * depth * depth) * fade
+            glow = np.exp(-(np.maximum(ady - h, 0.0) / (2.2 * sc)) ** 2) * np.clip(h / (3 * sc), 0, 1) * 0.20 * fade
+            a = np.maximum(a, glow)
+            acc += a[..., None] * np.asarray(colour, dtype=np.float32)
+            asum += a
+        rgb = acc / np.maximum(asum, 1e-4)[..., None]
+        hot = np.clip(asum - 0.75, 0.0, 1.0)[..., None] * 0.8
+        rgb = rgb * (1.0 - hot) + hot
+        light.over(rgb, np.clip(asum, 0.0, 0.95))
+        return light.image(), (x0, y0)
+
+    # -- the halo: presence -----------------------------------------------
+    def _halo_field(self, np):
+        """Signed distance to the pill outline, sampled at one logical pixel.
+
+        The halo is soft light, so it is computed on a coarse grid and scaled
+        up: at full resolution it cost most of the frame on a high-DPI screen
+        (40+ ms at 300 %), for detail nobody can see in a blur.
+        """
+        lw = max(8, int(math.ceil(self.canvas_w / self.scale)))
+        lh = max(8, int(math.ceil(self.canvas_h / self.scale)))
+        key = ("sdf", self.canvas_w, self.canvas_h, self.radius, lw, lh)
+        cached = self._shell_cache.get(key)
+        if cached is not None:
+            return cached
+        fx, fy = self.canvas_w / lw, self.canvas_h / lh
+        ys, xs = np.mgrid[0:lh, 0:lw].astype(np.float32)
+        px, py = (xs + 0.5) * fx, (ys + 0.5) * fy
+        hx, hy = self.width / 2.0, self.height / 2.0
+        cx, cy = self.pad + hx, self.pad + hy
+        r = float(self.radius)
+        qx = np.abs(px - cx) - (hx - r)
+        qy = np.abs(py - cy) - (hy - r)
+        d = (np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))
+             + np.minimum(np.maximum(qx, qy), 0) - r)
+        # Keep the very edge of the window clear: the corners must stay empty
+        # even after the coarse grid is scaled up.
+        border = np.minimum(np.minimum(px, self.canvas_w - px), np.minimum(py, self.canvas_h - py))
+        window = np.clip((border - 1.5 * max(fx, fy)) / (4.0 * self.scale), 0.0, 1.0) ** 2
+        u = ((px[0] - self.pad) / max(1.0, float(self.width))).astype(np.float32)
+        field = (d.astype(np.float32), window.astype(np.float32), u)
+        self._shell_cache[key] = field
+        return field
+
+    def _halo(self, np, state, t, energy, since, intro):
+        """Light the pill gives off while the voice is coming in."""
+        if state in ("listening", "preview"):
+            strength = 0.52 * energy ** 0.8 * (0.7 if state == "preview" else 1.0)
+        elif state == "transcribing":
+            strength = 0.16 + 0.06 * math.sin(t * 3.0)
+        elif state == "done":
+            strength = 0.55 * math.exp(-since * 2.6)
+        else:
+            strength = 0.0
+        strength *= min(1.0, intro * 1.4)
+        if strength < 0.01:
+            return None
+        from PIL import Image
+
+        d, window, u = self._halo_field(np)
+        sc = self.scale
+        spread = HALO_SPREAD * sc * (0.75 + 0.7 * energy)
+        outside = np.exp(-np.maximum(d, 0.0) / spread)
+        inner = 0.55 * np.exp(np.minimum(d, 0.0) / (3.0 * sc))
+        alpha = np.where(d > 0, outside, inner) * strength * window
+        # Only the alpha needs the 2-D upscale (one channel, no premultiply
+        # round-trip); the hue depends on x alone, so it is one row, stretched.
+        a8 = Image.fromarray((np.clip(alpha, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8), "L")
+        a8 = a8.resize((self.canvas_w, self.canvas_h), Image.BILINEAR)
+        cols = np.interp(np.linspace(0.0, len(u) - 1.0, self.canvas_w),
+                         np.arange(len(u), dtype=np.float32), u)
+        row = (_aurora_at(np, cols * 0.9 - t * 0.07) * 255.0 + 0.5).astype(np.uint8)
+        out = np.empty((self.canvas_h, self.canvas_w, 4), dtype=np.uint8)
+        out[..., :3] = row[None, :, :]
+        out[..., 3] = np.asarray(a8)
+        return Image.fromarray(out, "RGBA")
 
     def _draw_body(self, img, lines: list[str], scroll: float) -> None:
         """The scrolling text area under the header row.
@@ -563,6 +885,41 @@ class GlassRenderer:
 
 
 # --- Windows layered-window blitting ----------------------------------------
+def premultiplied_bgra(image) -> bytes:
+    """`image` as premultiplied BGRA bytes, the layout UpdateLayeredWindow takes.
+
+    Pillow packs it in C ("BGRa"), about 7x faster than the numpy path at
+    300 % scale; numpy stays as the fallback for a Pillow without that mode.
+    """
+    if image.mode != "RGBA":
+        image = image.convert("RGBA")
+    try:
+        return image.tobytes("raw", "BGRa")
+    except Exception:
+        import numpy as np
+
+        arr = np.asarray(image, dtype=np.uint8)
+        a = arr[:, :, 3].astype(np.uint16)
+        rgb = ((arr[:, :, :3].astype(np.uint16) * a[:, :, None] + 127) // 255).astype(np.uint8)
+        return np.dstack((rgb[:, :, ::-1], arr[:, :, 3])).tobytes()
+
+
+def _timer_resolution(on: bool) -> None:
+    """Ask Windows for 1 ms timers while the bubble animates.
+
+    The default tick is 15.6 ms, so a 16 ms Tk timer lands on 15.6 or 31.2 ms
+    at random: that alternation is the judder, not the render. Released as
+    soon as the bubble hides -- a fine timer costs battery.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        winmm = ctypes.windll.winmm  # type: ignore[attr-defined]
+        (winmm.timeBeginPeriod if on else winmm.timeEndPeriod)(1)
+    except Exception:
+        pass
 class _LayeredWindow:
     """Pushes an RGBA image onto an HWND with per-pixel alpha."""
 
@@ -647,8 +1004,6 @@ class _LayeredWindow:
 
     def blit(self, image, x: int, y: int, alpha: float = 1.0) -> None:
         """Show `image` (RGBA) at screen position (x, y)."""
-        import numpy as np
-
         ctypes = self._ctypes
         wintypes = self._wintypes
         width, height = image.size
@@ -657,11 +1012,8 @@ class _LayeredWindow:
         # UpdateLayeredWindow wants premultiplied BGRA. Skipping the
         # premultiplication is what produces the classic milky halo around
         # translucent edges.
-        arr = np.asarray(image.convert("RGBA"), dtype=np.uint8)
-        a = arr[:, :, 3].astype(np.uint16)
-        rgb = (arr[:, :, :3].astype(np.uint16) * a[:, :, None] // 255).astype(np.uint8)
-        bgra = np.dstack((rgb[:, :, ::-1], arr[:, :, 3])).copy(order="C")
-        ctypes.memmove(self._bits, bgra.ctypes.data, bgra.nbytes)
+        data = premultiplied_bgra(image)
+        ctypes.memmove(self._bits, data, len(data))
 
         class POINT(ctypes.Structure):
             _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
@@ -760,11 +1112,22 @@ class FloatingBubble:
         self._label = ""
         self._translate = False
         self._visible = False
-        self._phase = 0.0
+        # Animation clock (seconds), the smoothed voice energy, and when the
+        # current state and the current showing began (monotonic seconds).
+        self._t = 0.0
+        self._energy = 0.0
+        self._last_tick: float | None = None
+        self._state_at = 0.0
+        self._shown_at = 0.0
+        self._fading = False
+        self._fade_at = 0.0
+        self._calm = False
+        self._cost: float | None = None   # smoothed render time, seconds
+        self._dt = 0.0                    # seconds since the previous frame
+        self._hires = False               # 1 ms timer resolution held
         self._anim_id = None
         self._hide_id = None
         self._alpha = 1.0
-        self._bar_vals: list[float] = [BAR_W / 2.0] * BAR_COUNT
         self._xy = (0, 0)
         self._pill_w = BUBBLE_W
         self._pill_h = BUBBLE_H
@@ -789,9 +1152,10 @@ class FloatingBubble:
             try:
                 import tkinter  # noqa: F401
                 from PIL import Image  # noqa: F401
+                import numpy  # noqa: F401
             except Exception as exc:
                 self._dead = True
-                debug_log(f"bubble: tkinter/Pillow unavailable ({exc!r}); bubble disabled")
+                debug_log(f"bubble: tkinter/Pillow/numpy unavailable ({exc!r}); bubble disabled")
                 return False
             self._thread = threading.Thread(
                 target=self._tk_main, name="plume-bubble", daemon=True
@@ -948,11 +1312,7 @@ class FloatingBubble:
         if self._body:
             width = CARD_W
         else:
-            badge = 38 if self._translate else 0
-            needed = (38 + badge + renderer.text_width(self._label) + 10
-                      + (BAR_COUNT - 1) * BAR_GAP + 16 + 10)
-            step = 48
-            width = int(max(BUBBLE_W, min(LABEL_W_MAX, math.ceil(needed / step) * step)))
+            width = renderer.fit_width(self._label, self._translate)
         self._lines = renderer.wrap(self._body, width - 2 * BODY_PAD_X) if self._body else []
         visible = min(len(self._lines), BODY_MAX_LINES)
         height = GlassRenderer.card_height(visible)
@@ -1007,7 +1367,12 @@ class FloatingBubble:
         if not self._ensure_win():
             return
         self._cancel_hide()
-        self._alpha = 1.0
+        self._calm = _reduced_motion()
+        self._fading = False
+        # The pill fades in while the orb blooms open (unless motion is off).
+        self._alpha = 1.0 if self._calm else 0.0
+        self._shown_at = time.monotonic() - (INTRO_S if self._calm else 0.0)
+        self._last_tick = None
         # A new dictation starts from the compact pill, with no text.
         self._visible = False
         self._body, self._scroll, self._scroll_target = "", 0.0, 0.0
@@ -1027,6 +1392,8 @@ class FloatingBubble:
     def _do_set_state(self, state: str, text: str) -> None:
         if state not in _STATES:
             state = "listening"
+        if state != self._state:
+            self._state_at = time.monotonic()
         self._state = state
         if text:
             self._do_set_text(text)
@@ -1061,6 +1428,9 @@ class FloatingBubble:
             if not self._visible:
                 self._place()
                 self._alpha = 1.0
+                self._fading = False
+                self._shown_at = time.monotonic() - INTRO_S
+                self._last_tick = None
                 try:
                     self._win.deiconify()
                     self._win.lift()
@@ -1079,7 +1449,12 @@ class FloatingBubble:
     def _do_hide(self) -> None:
         self._cancel_hide()
         self._visible = False
+        self._fading = False
+        if self._hires:
+            _timer_resolution(False)
+            self._hires = False
         self._state = "hidden"
+        self._energy = 0.0
         self._label = ""
         self._body, self._lines = "", []
         self._scroll = self._scroll_target = 0.0
@@ -1160,43 +1535,49 @@ class FloatingBubble:
                 debug_log(f"bubble: on_move callback failed ({exc!r})")
 
     # --- Tk thread: animation ------------------------------------------------
-    def _targets(self) -> list[float]:
-        floor = BAR_W / 2.0
-        if self._state == "listening":
-            level = self._level
-            out = []
-            center_idx = (BAR_COUNT - 1) / 2.0
-            for i in range(BAR_COUNT):
-                ripple_phase = self._phase * 1.3 + (i - center_idx) * 0.55
-                wave_shimmer = 0.50 + 0.50 * math.sin(ripple_phase)
-                idle_breath = 1.1 + 0.8 * (0.5 + 0.5 * math.sin(self._phase * 0.7 + i * 0.4))
-                dist = abs(i - center_idx) / center_idx
-                center_weight = 1.0 - 0.28 * (dist ** 2)
-                out.append(floor + idle_breath + level * BAR_MAX * wave_shimmer * center_weight)
-            return out
+    def _advance(self, now: float) -> None:
+        """Move the clock and ease the voice energy toward the live level.
 
-        if self._state == "transcribing":
-            out = []
-            head = (self._phase * 0.75) % (BAR_COUNT + 2) - 1
-            for i in range(BAR_COUNT):
-                d = abs(i - head)
-                out.append(floor + 1.2 + 10.5 * math.exp(-(d * d) / 1.3))
-            return out
+        Frame-rate independent: Tk timers drift, and a busy machine should
+        slow the frame rate, not the animation.
+        """
+        dt = 0.0 if self._last_tick is None else max(0.0, min(0.1, now - self._last_tick))
+        self._last_tick = now
+        self._dt = dt
+        self._t += dt
+        target = self._level ** 0.7 if self._state in ("listening", "preview") else 0.0
+        rate = ATTACK if target > self._energy else RELEASE
+        self._energy += (target - self._energy) * (1.0 - math.exp(-dt * rate))
+        if self._fading:
+            self._alpha = max(0.0, 1.0 - (now - self._fade_at) / FADE_OUT_S)
+        elif self._alpha < 1.0:
+            self._alpha = min(1.0, self._alpha + dt / FADE_IN_S)
 
-        if self._state == "done":
-            return [floor + 2.2] * BAR_COUNT
+    def _frame_delay(self, cost: float) -> int:
+        """Milliseconds until the next frame, so frames start on a steady beat.
 
-        if self._state == "preview":
-            return [floor + 0.8] * BAR_COUNT
-
-        return [floor] * BAR_COUNT
+        The render time is subtracted from the period; if frames keep costing
+        too much, the period steps down to a slower *steady* rate rather than
+        alternating between fast and late frames, which reads as stutter.
+        """
+        self._cost = cost if self._cost is None else self._cost * 0.85 + cost * 0.15
+        period = FRAME_MS
+        if self._cost > 0.013:
+            period = FRAME_MS_SLOW[0]
+        if self._cost > 0.021:
+            period = FRAME_MS_SLOW[1]
+        return max(1, int(round(period - cost * 1000.0)))
 
     def _render(self) -> None:
         if self._layered is None or self._renderer is None:
             return
+        now = time.monotonic()
         image = self._renderer.frame(
-            self._state, self._label, self._phase, self._level,
-            self._bar_vals, self._translate, self._lines, self._scroll,
+            self._state, self._label, self._t, self._energy,
+            self._translate, self._lines, self._scroll,
+            since=now - self._state_at,
+            intro=min(1.0, (now - self._shown_at) / INTRO_S),
+            calm=self._calm,
         )
         self._layered.blit(image, self._xy[0], self._xy[1], self._alpha)
 
@@ -1204,38 +1585,40 @@ class FloatingBubble:
         self._anim_id = None
         if not self._visible:
             return
-        self._phase += 0.12 * (FRAME_MS / 12.0)
+        if not self._hires:
+            _timer_resolution(True)
+            self._hires = True
 
+        started = time.perf_counter()
         try:
-            targets = self._targets()
-            for i, target in enumerate(targets):
-                ease = EASE_UP if target > self._bar_vals[i] else EASE_DOWN
-                self._bar_vals[i] += (target - self._bar_vals[i]) * ease
+            self._advance(time.monotonic())
+            if self._fading and self._alpha <= 0.02:
+                self._do_hide()
+                return
             gap = self._scroll_target - self._scroll
+            # SCROLL_EASE is the share covered per 25 ms; scale it to the
+            # real time since the last frame so the slide keeps its speed.
+            step = 1.0 - (1.0 - SCROLL_EASE) ** (self._dt / 0.025)
             self._scroll = (self._scroll_target if abs(gap) < 0.01
-                            else self._scroll + gap * SCROLL_EASE)
+                            else self._scroll + gap * step)
             self._render()
         except Exception as exc:
             debug_log(f"bubble: animation stopped ({exc!r})")
             return
 
         try:
-            self._anim_id = self._root.after(FRAME_MS, self._tick)
+            delay = self._frame_delay(time.perf_counter() - started)
+            self._anim_id = self._root.after(delay, self._tick)
         except Exception:
             self._anim_id = None
 
     def _fade_out(self) -> None:
+        """Start the exit fade; the animation loop carries it to the end."""
         self._hide_id = None
-        self._alpha -= 0.12
-        if self._alpha <= 0.04 or self._win is None:
+        if self._win is None or not self._visible:
             self._do_hide()
             return
-        try:
-            self._render()
-        except Exception:
-            self._do_hide()
-            return
-        try:
-            self._hide_id = self._root.after(FRAME_MS, self._fade_out)
-        except Exception:
-            self._do_hide()
+        self._fading = True
+        self._fade_at = time.monotonic()
+        if self._anim_id is None:
+            self._tick()

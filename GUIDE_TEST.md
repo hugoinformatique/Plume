@@ -68,7 +68,7 @@ python plume.py
 
 1. Ouvre le Bloc-notes (ou un mail, Word, ton logiciel métier).
 2. Clique **dans** la zone de texte.
-3. Appuie sur **Ctrl + Espace** (raccourci par défaut, configurable dans Réglages) → une **bulle flottante « À l'écoute… »** apparaît en bas au milieu, barres **réactives à ta voix**.
+3. Appuie sur **Ctrl + Espace** (raccourci par défaut, configurable dans Réglages) → une **bulle flottante « À l'écoute… »** apparaît en bas au milieu, son **orbe et son onde lumineuse réagissent à ta voix**.
 4. Parle en français, 5–15 s (varie le volume pour voir les barres bouger).
 5. Réappuie sur **Ctrl + Espace** → la bulle passe en **« Transcription… »**, puis le texte est **collé** dans l'app active.
 
@@ -107,7 +107,10 @@ d'erreur s'affiche dans la ligne de statut. À tester dans cet ordre :
    enregistrée. Vérifie que l'ancienne combinaison ne déclenche plus rien.
 2. **Maintenir pour parler** — active la bascule, puis maintiens le raccourci :
    l'enregistrement doit durer tant que tu tiens, et s'arrêter à la relâche.
-3. **Bip** — depuis la v0.4.24 il sort par la **carte son** (le même chemin
+3. **Sons** — depuis la refonte (non publiée), quatre sons travaillés au lieu
+   des bips : début d'écoute, fin d'écoute, texte collé ou copié, rien
+   entendu. Au casque, le début arrive de la gauche et la fin part vers la
+   droite. Historique : depuis la v0.4.24 il sort par la **carte son** (le même chemin
    audio que le micro) et non plus par le haut-parleur système émulé, muet sur
    beaucoup de machines ; depuis la v0.4.25 c'est **une seule note** par
    évènement (aiguë au départ, plus grave à l'arrêt), à la fréquence
@@ -163,6 +166,28 @@ réglage à faire — le « Mode avancé » a été retiré de l'interface.
   **latence ressentie** ensuite, et la **qualité du texte** en usage réel.
 
 ---
+
+## 5 ter. Nouvelle animation de la bulle (non publiée)
+
+1. **Pendant que tu parles** : l'orbe à gauche grossit et ondule avec ta voix,
+   l'onde à droite monte en plusieurs crêtes colorées, et un halo coloré
+   s'allume autour de la bulle. En silence, tout se calme sans s'éteindre.
+2. **Transcription** : une lueur fait le tour de l'orbe, une impulsion de
+   lumière balaie l'onde de gauche à droite.
+3. **Collé** : l'orbe s'épanouit une fois, une coche blanche se trace dedans,
+   puis la bulle s'efface.
+4. **Fluidité** : l'animation vise 60 images/s. Dis-moi si ça saccade,
+   surtout sur un écran à 150 % ou plus, et si le halo gêne la lecture sur un
+   document clair.
+5. **Sons** : début d'écoute, fin d'écoute, « Collé » et « rien entendu »
+   (dicte un silence). Écoute au casque puis sur les haut-parleurs : le son
+   doit être doux, sans clic ni grésillement. Vérifie aussi que le son de
+   début n'apparaît pas dans le texte transcrit (le micro peut le capter).
+6. **Animations Windows coupées** (Paramètres > Accessibilité > Effets visuels
+   > Effets d'animation) : le mouvement doit devenir beaucoup plus lent et
+   discret, sans entrée animée.
+
+Aperçu attendu : [docs/bubble.png](docs/bubble.png).
 
 ## 5 bis. Nouveautés v1.3.0 à tester
 

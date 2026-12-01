@@ -380,6 +380,8 @@ class PlumeApp:
         self.hotkeys = None
         self._hotkey_lock = threading.Lock()
         self._beep_lock = threading.Lock()
+        # Synthesising a cue takes tens of ms; do it once, off the hotkey path.
+        threading.Thread(target=self._warm_sounds, daemon=True).start()
         self.recording = False
         self.worker: threading.Thread | None = None
         self._level_stop = threading.Event()
@@ -642,7 +644,7 @@ class PlumeApp:
             self._stop()
 
     def _beep(self, kind: str) -> None:
-        """Short audio cue on start/stop, independent of the bubble.
+        """Short audio cue (start, stop, done, empty), independent of the bubble.
 
         Fired on its own thread: playback is synchronous and would otherwise
         delay the actual start of the capture (and, on stop, the WAV flush).
@@ -650,6 +652,19 @@ class PlumeApp:
         if not self.config.get("sound_feedback"):
             return
         threading.Thread(target=self._beep_now, args=(kind,), daemon=True).start()
+
+    @staticmethod
+    def _warm_sounds() -> None:
+        try:
+            import sounddevice as sd
+
+            from sounds import CUES, cue
+
+            rate = int(sd.query_devices(sd.default.device[1], "output")["default_samplerate"])
+            for kind in CUES:
+                cue(kind, rate or 48000)
+        except Exception as exc:  # noqa: BLE001 - warming is an optimisation only
+            _debug_log(f"sound warm-up skipped: {exc}")
 
     def _beep_now(self, kind: str) -> None:
         # Played through the sound card with sounddevice -- the same audio
@@ -665,17 +680,30 @@ class PlumeApp:
             # the cue sound gritty. Two separate tones spliced together were
             # also audible as a stutter -- one clean note per event instead.
             rate = 48000
+            info: dict = {}
             try:
                 default_out = sd.default.device[1]
                 info = sd.query_devices(default_out, "output")
                 rate = int(info["default_samplerate"]) or rate
             except Exception:  # noqa: BLE001 - fall back to 48 kHz
                 pass
-            freq = 1046.5 if kind == "start" else 659.25  # C6 up, E5 down
-            wave = self._tone(freq, 0.11, rate) * 0.25
+            # Synthesised at the device's own rate, stereo and spatialised
+            # (sounds.py); folded to mono for a single-channel output.
+            from sounds import cue
+
+            wave = cue(kind, rate)
+            try:
+                if int(info["max_output_channels"]) < 2:
+                    wave = wave.mean(axis=1)
+            except Exception:  # noqa: BLE001 - assume stereo
+                pass
             with self._beep_lock:
-                sd.stop()  # never let two cues overlap into a warble
-                sd.play(wave, samplerate=rate, blocking=True)
+                # Non-blocking: a cue rings on for up to a second of reverb,
+                # and a quick start->stop must not wait for that tail. A new
+                # cue stops the previous one (sd.stop only touches sd.play's
+                # own stream, never the recorder's InputStream).
+                sd.stop()
+                sd.play(wave, samplerate=rate, blocking=False)
             return
         except Exception as exc:  # noqa: BLE001
             _debug_log(f"beep via sounddevice failed ({kind}): {exc}")
@@ -683,7 +711,8 @@ class PlumeApp:
             return
         try:
             import winsound
-            freq, dur_ms = (988, 130) if kind == "start" else (587, 130)
+            freq, dur_ms = {"start": (988, 130), "done": (1319, 90),
+                            "empty": (440, 110)}.get(kind, (587, 130))
             winsound.Beep(freq, dur_ms)
         except Exception as exc:  # noqa: BLE001
             _debug_log(f"beep via winsound failed ({kind}): {exc}")
@@ -694,26 +723,6 @@ class PlumeApp:
                 )
             except Exception as exc2:  # noqa: BLE001
                 _debug_log(f"MessageBeep fallback failed ({kind}): {exc2}")
-
-    @staticmethod
-    def _tone(freq: float, seconds: float, rate: int):
-        """A sine with raised-cosine edges -- a raw square start/stop would
-        click, which is exactly the kind of cheap detail you hear."""
-        import numpy as np
-
-        count = max(2, int(rate * seconds))
-        t = np.linspace(0.0, seconds, count, endpoint=False)
-        wave = np.sin(2.0 * np.pi * freq * t).astype("float32")
-        # Long-ish raised-cosine attack and a decay over most of the note: a
-        # short hard edge clicks, and a flat sine that stops dead sounds like a
-        # glitch rather than a cue.
-        attack = max(1, min(int(rate * 0.012), count // 2))
-        ramp = ((1.0 - np.cos(np.linspace(0.0, np.pi, attack))) / 2.0).astype("float32")
-        wave[:attack] *= ramp
-        decay = max(1, min(int(rate * 0.06), count - attack))
-        fade = ((1.0 + np.cos(np.linspace(0.0, np.pi, decay))) / 2.0).astype("float32")
-        wave[count - decay:] *= fade
-        return wave
 
     def _live_preview_loop(self) -> None:
         """Transcribe short snapshots while the user speaks, to fill the bubble.
@@ -820,15 +829,18 @@ class PlumeApp:
             if text and self.config.get("autopaste"):
                 paste_text(text)
                 self._set_status(f"Collé — {result.elapsed:.1f}s", "Prêt")
+                self._beep("done")
                 self._bubble_done("Collé", text)
                 flashed = True
             elif text:
                 copy_text(text)
                 self._set_status(f"Prêt (copié) — {result.elapsed:.1f}s", "Prêt")
+                self._beep("done")
                 self._bubble_done("Copié", text)
                 flashed = True
             else:
                 self._set_status("Aucun texte détecté", "Prêt")
+                self._beep("empty")
         except Exception as exc:  # noqa: BLE001
             self._set_status(f"Erreur : {exc}", "Erreur")
         finally:
